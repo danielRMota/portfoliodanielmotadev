@@ -487,38 +487,18 @@ function initMotion() {
   // the supporting paragraph is optional: only animate the hero pieces that are on the page
   const heroFollow = gsap.utils.toArray(".hero-lead, .hero-actions");
   gsap.set(heroFollow, { autoAlpha: 0, y: 26 });
-  gsap.set(".blackhole", { autoAlpha: 0, scale: 0.15, rotate: -120 });
+  gsap.set(".orbit-mark", { autoAlpha: 0, scale: 0.86, y: 30 });
   root.classList.add("motion-ready");
 
   gsap.timeline({ defaults: { ease: "expo.out" }, delay: 0.1 })
     .to(heroWords, { yPercent: 0, duration: 1.3, stagger: 0.06, clearProps: "transform" })
-    .to(".blackhole", { autoAlpha: 1, scale: 1, rotate: 0, duration: lite ? 1.6 : 2, ease: "expo.out" }, 0.1)
+    .to(".orbit-mark", { autoAlpha: 1, scale: 1, y: 0, duration: lite ? 1.6 : 2.2, ease: "expo.out" }, 0.1)
     .to(heroFollow, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.15, clearProps: "transform" }, 0.6);
 
-  /* Hero leaves: copy lifts and fades, the black hole drifts off into space */
+  /* Hero leaves: copy lifts and fades, the mark drifts off into space */
   gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } })
     .to(".hero-copy", { yPercent: -22, opacity: 0.15, ease: "none" }, 0)
-    .to(".hero-art", { yPercent: 22, xPercent: 8, scale: 0.78, rotate: 14, ease: "none" }, 0);
-
-  /* Hero black hole drifts toward the cursor and tilts in 3D */
-  const heroArt = document.querySelector(".hero-art");
-  const blackhole = document.querySelector(".blackhole");
-  if (finePointer && heroArt && blackhole) {
-    const tiltX = gsap.quickTo(blackhole, "rotationX", { duration: 1.1, ease: "power3" });
-    const tiltY = gsap.quickTo(blackhole, "rotationY", { duration: 1.1, ease: "power3" });
-    const driftX = gsap.quickTo(blackhole, "x", { duration: 1.6, ease: "power3" });
-    const driftY = gsap.quickTo(blackhole, "y", { duration: 1.6, ease: "power3" });
-    document.querySelector(".hero")?.addEventListener("pointermove", (event) => {
-      const box = heroArt.getBoundingClientRect();
-      const x = gsap.utils.clamp(-1, 1, (event.clientX - (box.left + box.width / 2)) / box.width);
-      const y = gsap.utils.clamp(-1, 1, (event.clientY - (box.top + box.height / 2)) / box.height);
-      tiltY(x * 20);
-      tiltX(-y * 20);
-      driftX(x * 36);
-      driftY(y * 26);
-    });
-    document.querySelector(".hero")?.addEventListener("pointerleave", () => { tiltX(0); tiltY(0); driftX(0); driftY(0); });
-  }
+    .to(".hero-art", { yPercent: 22, xPercent: 8, scale: 0.86, ease: "none" }, 0);
 
   /* Scroll-velocity marquee: speed and direction follow the scroll */
   const velocityRows = [...document.querySelectorAll("[data-velocity]")].map((row) => {

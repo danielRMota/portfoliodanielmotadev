@@ -6,18 +6,20 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Daniel Mota cria sites e landing pages modernos, claros e adaptados para empresas e profissionais que querem fortalecer sua presença online.">
   <title>Daniel Mota — Desenvolvimento de Sites</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="marca/icones/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="marca/icones/favicon-32.png">
+  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="studio.css">
   <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("motion"); setTimeout(function () { var r = document.documentElement; if (!r.classList.contains("motion-ready")) r.classList.remove("motion"); }, 3000); }</script>
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="hero-mark.js" defer></script>
 </head>
 <body data-whatsapp="558389038017" data-email="danielmotaita@gmail.com">
   <canvas class="starfield" aria-hidden="true"></canvas>
@@ -25,8 +27,7 @@
   <header class="site-header">
     <div class="container nav-wrap">
       <a class="brand" href="#inicio" aria-label="Daniel Mota, página inicial">
-        <img class="brand-icon" src="assets/icone-navbar.webp" width="76" height="42" alt="">
-        <span class="brand-copy"><strong>Daniel Mota</strong><small>Desenvolvimento de sites</small></span>
+        <img class="brand-logo" src="marca/svg/horizontal-fundo-escuro.svg" width="235" height="38" alt="">
       </a>
       <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
       <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
@@ -52,49 +53,11 @@
           </div>
         </div>
         <div class="hero-art">
-          <div class="blackhole" role="img" aria-label="Logo Daniel Mota: um buraco negro com anel de luz e o símbolo de código menor e maior que, flutuando no espaço">
-            <div class="bh-float-x"><div class="bh-float-y">
-              <span class="bh-glow" aria-hidden="true"></span>
-              <svg class="bh-svg" viewBox="-330 -210 660 420" aria-hidden="true" focusable="false">
-                <defs>
-                  <linearGradient id="bh-ring-grad" x1="-244" y1="0" x2="244" y2="0" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stop-color="#ffb347"/>
-                    <stop offset=".45" stop-color="#ff8a2a"/>
-                    <stop offset="1" stop-color="#e2412f"/>
-                  </linearGradient>
-                  <linearGradient id="bh-chev-l" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#ffd24a"/>
-                    <stop offset="1" stop-color="#ffaa3a"/>
-                  </linearGradient>
-                  <linearGradient id="bh-chev-r" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#ff9f30"/>
-                    <stop offset="1" stop-color="#ff7a24"/>
-                  </linearGradient>
-                  <radialGradient id="bh-core-grad" cx="0" cy="0" r="110" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stop-color="#000"/>
-                    <stop offset=".8" stop-color="#020104"/>
-                    <stop offset="1" stop-color="#1c0e07"/>
-                  </radialGradient>
-                </defs>
-                <g transform="rotate(-14)" fill="none">
-                  <ellipse rx="204" ry="50" stroke="#8a3214" stroke-width="18" opacity=".3"/>
-                  <ellipse class="bh-ring" rx="232" ry="72" stroke="url(#bh-ring-grad)" stroke-width="24"/>
-                  <path class="bh-ticks" d="M153.6 -60.5A239 79 0 0 1 238.1 6.9"/>
-                  <g class="bh-comet">
-                    <ellipse class="bh-spark bh-o14" rx="232" ry="72" pathLength="100" stroke-dasharray="14 86" stroke-width="4" opacity=".4"/>
-                    <ellipse class="bh-spark bh-o6" rx="232" ry="72" pathLength="100" stroke-dasharray="6 94" stroke-width="7" opacity=".7"/>
-                    <ellipse class="bh-spark bh-o0 bh-head" rx="232" ry="72" pathLength="100" stroke-dasharray=".01 99.99" stroke-width="10"/>
-                  </g>
-                  <g class="bh-comet bh-comet-b">
-                    <ellipse class="bh-spark bh-o10" rx="232" ry="72" pathLength="100" stroke-dasharray="10 90" stroke-width="3" opacity=".45"/>
-                    <ellipse class="bh-spark bh-o0" rx="232" ry="72" pathLength="100" stroke-dasharray=".01 99.99" stroke-width="7" opacity=".9"/>
-                  </g>
-                </g>
-                <circle class="bh-core" r="110" fill="url(#bh-core-grad)" stroke="#ff8f2c" stroke-width="2.5"/>
-                <circle r="102" fill="none" stroke="#ff9128" stroke-width="1" opacity=".14"/>
-                <path class="bh-chev bh-chev-l" d="M-26 -39L-60 0L-26 39" stroke="url(#bh-chev-l)"/>
-                <path class="bh-chev bh-chev-r" d="M26 -39L60 0L26 39" stroke="url(#bh-chev-r)"/>
-              </svg>
+          <div class="orbit-mark" role="img" aria-label="Símbolo Daniel Mota: a letra D em preto polido, com luz laranja acesa dentro do corte">
+            <div class="om-float-x"><div class="om-float-y">
+              <span class="om-glow" aria-hidden="true"></span>
+              <canvas class="mark-3d" aria-hidden="true"></canvas>
+              <img class="mark-flat" src="marca/svg/simbolo-fundo-escuro.svg" width="256" height="256" alt="">
             </div></div>
           </div>
         </div>
@@ -102,7 +65,7 @@
     </section>
 
     <div class="velocity" aria-hidden="true">
-      <div class="velocity-row" data-velocity="1"><div class="velocity-track"><span>Landing pages</span><i>&lt;/&gt;</i><span>Sites institucionais</span><i>&lt;/&gt;</i><span>Redesign</span><i>&lt;/&gt;</i></div></div>
+      <div class="velocity-row" data-velocity="1"><div class="velocity-track"><span>Landing pages</span><i>✦</i><span>Sites institucionais</span><i>✦</i><span>Redesign</span><i>✦</i></div></div>
       <div class="velocity-row velocity-row-quiet" data-velocity="-1"><div class="velocity-track"><span>Credibilidade</span><i>✦</i><span>Clareza</span><i>✦</i><span>Feito para o celular</span><i>✦</i></div></div>
     </div>
 
@@ -299,8 +262,7 @@
               <circle r="112" fill="none" stroke="url(#sun-rim)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="24 76"/>
               <circle r="112" fill="none" stroke="#ffd24a" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="7 93" stroke-dashoffset="-50" opacity=".75"/>
             </g>
-            <path class="bh-chev bh-chev-l" d="M-26 -39L-60 0L-26 39" stroke="url(#sun-chev-l)"/>
-            <path class="bh-chev bh-chev-r" d="M26 -39L60 0L26 39" stroke="url(#sun-chev-r)"/>
+            <g transform="translate(-79 -78) scale(.61)"><path fill="url(#sun-chev-l)" d="M46 32H114A96 96 0 0 1 194.45 75.62A156 156 0 0 1 46 155.54Z"/><path fill="url(#sun-chev-r)" d="M46 177.6A178 178 0 0 0 205.65 99.42A96 96 0 0 1 114 224H46Z"/></g>
           </svg>
         </div>
       </div>

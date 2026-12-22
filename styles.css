@@ -60,11 +60,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; margin: 0; }
 .site-header { height: 76px; position: sticky; top: 0; z-index: 20; background: rgba(0, 0, 0, .7); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: transform .5s var(--ease); }
 .site-header.is-hidden { transform: translateY(-100%); }
 .nav-wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-.brand { display: inline-flex; align-items: center; gap: 12px; }
-.brand-icon { width: 68px; height: 38px; object-fit: contain; flex: 0 0 auto; }
-.brand-copy { display: grid; line-height: 1.1; gap: 3px; }
-.brand-copy strong { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: -.02em; }
-.brand-copy small { color: var(--dust); font-size: 12px; }
+.brand { display: inline-flex; align-items: center; }
+/* the SVG has a small built-in margin: pull it back so the D lines up with the page content */
+.brand-logo { width: auto; height: 38px; margin-left: -4px; }
 .main-nav { display: flex; align-items: center; gap: 30px; }
 .main-nav > a:not(.nav-cta) { color: var(--dust); font-size: 14px; transition: color .2s ease; }
 .main-nav > a:not(.nav-cta):hover { color: var(--starlight); }
@@ -81,38 +79,14 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; margin: 0; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 30px; margin-top: 38px; }
 .hero-art { min-width: 0; position: relative; display: grid; place-items: center; perspective: 1000px; }
 
-/* Floating black hole */
-.blackhole { position: relative; z-index: 2; width: 122%; max-width: 780px; aspect-ratio: 660 / 420; margin-left: -6%; }
-.bh-float-x, .bh-float-y { width: 100%; height: 100%; }
-.bh-float-x { animation: bh-drift-x 11s ease-in-out infinite alternate; }
-.bh-float-y { position: relative; animation: bh-drift-y 7s ease-in-out infinite alternate; }
-.bh-svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
-.bh-glow { position: absolute; inset: 0; pointer-events: none; }
-.bh-glow::before, .bh-glow::after { content: ""; position: absolute; left: 50%; top: 50%; border-radius: 50%; }
-.bh-glow::before { width: 87.9%; height: 42.9%; transform: translate(-50%, -50%) rotate(-14deg); background: radial-gradient(closest-side, rgba(255,140,40,0) 58%, rgba(255,140,40,.3) 79%, rgba(237,73,56,.12) 89%, rgba(237,73,56,0) 100%); animation: bh-pulse 4.5s ease-in-out infinite alternate; }
-.bh-glow::after { width: 47%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,130,40,0) 68%, rgba(255,130,40,.42) 76%, rgba(237,73,56,.12) 87%, rgba(237,73,56,0) 100%); }
-.bh-ticks { fill: none; stroke: #ffe08a; stroke-width: 3; stroke-dasharray: 5 6; stroke-linecap: round; opacity: .85; }
-.bh-spark { stroke: #fff1c9; stroke-linecap: round; animation: 6.5s linear infinite; }
-.bh-head { stroke: #fff; }
-.bh-o14 { animation-name: bh-orbit-14; }
-.bh-o10 { animation-name: bh-orbit-10; }
-.bh-o6 { animation-name: bh-orbit-6; }
-.bh-o0 { animation-name: bh-orbit-0; }
-.bh-comet-b .bh-spark { animation-duration: 9s; animation-delay: -4.2s; }
-.bh-chev { fill: none; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
-.bh-chev-l { animation: bh-code-l 3.4s ease-in-out infinite alternate; }
-.bh-chev-r { animation: bh-code-r 3.4s ease-in-out infinite alternate; }
-@keyframes bh-drift-x { from { transform: translate3d(-18px, 0, 0); } to { transform: translate3d(18px, 0, 0); } }
-@keyframes bh-drift-y { from { transform: translate3d(0, -16px, 0) rotate(-2.5deg); } to { transform: translate3d(0, 14px, 0) rotate(2.5deg); } }
-@keyframes bh-pulse { from { opacity: .7; } to { opacity: 1; } }
-/* each piece of a comet shares the same leading point: its offset runs from its dash length down by one lap */
-@keyframes bh-orbit-14 { from { stroke-dashoffset: 14; } to { stroke-dashoffset: -86; } }
-@keyframes bh-orbit-10 { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
-@keyframes bh-orbit-6 { from { stroke-dashoffset: 6; } to { stroke-dashoffset: -94; } }
-@keyframes bh-orbit-0 { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
-@keyframes bh-code-l { from { transform: translateX(0); } to { transform: translateX(-4px); } }
-@keyframes bh-code-r { from { transform: translateX(0); } to { transform: translateX(4px); } }
-
+/* Hero mark: the D from the logo, with a small sun orbiting it through the cut (motion lives in the SVG) */
+.orbit-mark { position: relative; z-index: 2; width: min(100%, 520px); aspect-ratio: 264 / 266; }
+.om-float-x, .om-float-y { width: 100%; height: 100%; }
+.om-float-x { animation: om-drift-x 11s ease-in-out infinite alternate; }
+.om-float-y { position: relative; animation: om-drift-y 7s ease-in-out infinite alternate; }
+.om-glow { position: absolute; left: 8%; top: 8%; width: 104%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 140, 40, .24), rgba(237, 73, 56, .07) 60%, rgba(237, 73, 56, 0)); pointer-events: none; }
+@keyframes om-drift-x { from { transform: translate3d(-12px, 0, 0); } to { transform: translate3d(12px, 0, 0); } }
+@keyframes om-drift-y { from { transform: translate3d(0, -12px, 0) rotate(-1.5deg); } to { transform: translate3d(0, 12px, 0) rotate(1.5deg); } }
 /* ---------- Scroll-velocity marquee ---------- */
 .velocity { position: relative; overflow: hidden; padding: 28px 0 32px; border-block: 1px solid var(--line); }
 .velocity-row { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
@@ -300,7 +274,7 @@ html.lenis, html.lenis body { height: auto; }
 html.lenis { scroll-behavior: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
-.motion:not(.motion-ready) .hero h1, .motion:not(.motion-ready) .hero-lead, .motion:not(.motion-ready) .hero-actions, .motion:not(.motion-ready) .blackhole { visibility: hidden; }
+.motion:not(.motion-ready) .hero h1, .motion:not(.motion-ready) .hero-lead, .motion:not(.motion-ready) .hero-actions, .motion:not(.motion-ready) .orbit-mark { visibility: hidden; }
 .word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .06em .14em; margin: 0 -.06em -.14em; }
 .word-inner { display: inline-block; }
 .tr-word { display: inline; }
@@ -322,7 +296,7 @@ html.lenis { scroll-behavior: auto; }
   .section { padding-block: 104px; }
   .main-nav { gap: 20px; }
   .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .blackhole { width: 112%; margin-left: 10%; }
+  .orbit-mark { width: min(100%, 400px); }
   .hero-lead { max-width: 34ch; }
   /* constellation folds into two rows: the line no longer matches, so it goes */
   .constellation { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 0; }
@@ -339,7 +313,7 @@ html.lenis { scroll-behavior: auto; }
   .step p { max-width: 54ch; }
   .about-grid, .faq-grid { gap: 56px; }
 }
-/* Hero: one centred column on tablets and phones — black hole on top, copy and actions centred under it */
+/* Hero: one centred column on tablets and phones: mark on top, copy and actions centred under it */
 @media (max-width: 900px) {
   .menu-toggle { width: 44px; height: 44px; display: grid; align-content: center; justify-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; color: var(--starlight); }
   .menu-toggle span { width: 16px; height: 1px; display: block; background: var(--starlight); transition: transform .2s; }
@@ -356,14 +330,14 @@ html.lenis { scroll-behavior: auto; }
   .hero-lead { margin-inline: auto; }
   .hero-actions { flex-direction: column; justify-content: center; gap: 18px; }
   .hero-art { order: -1; width: 100%; }
-  .blackhole { width: min(100%, 560px); margin: 0 auto; }
+  .orbit-mark { width: min(70%, 340px); margin: 0 auto; }
 }
 @media (max-width: 760px) {
   .container { width: calc(100% - 40px); }
   .section { padding-block: 84px; }
   .site-header { height: 68px; }
   .main-nav { top: 67px; }
-  .brand-icon { width: 58px; height: 32px; }
+  .brand-logo { height: 34px; }
   .hero { padding: 28px 0 56px; }
   .hero h1 { font-size: clamp(40px, 11.6vw, 58px); letter-spacing: -.055em; }
   .hero-lead { margin-top: 20px; font-size: 16px; }
@@ -406,6 +380,5 @@ html.lenis { scroll-behavior: auto; }
 }
 @media (max-width: 400px) {
   .container { width: calc(100% - 32px); }
-  .brand-copy small { font-size: 11px; }
   .footer-panel { grid-template-columns: 1fr; }
 }

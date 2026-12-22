@@ -1,0 +1,157 @@
+/* ============================================================
+   "Estúdio": the look of the whole page, loaded after styles.css
+   (which keeps layout and responsive rules). Black room, one soft
+   studio light, dark glass surfaces. Colour only comes out of the
+   logo: everything else is white, grey and hairlines.
+   Remove the <link> to this file to go back to the previous look.
+   ============================================================ */
+:root {
+  --line: rgba(255, 255, 255, .08);
+  --line-strong: rgba(255, 255, 255, .14);
+  --dust: #a1a1a1;
+  --starlight: #f2f2f2;
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .035));
+  --panel: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, .065), rgba(255, 255, 255, .012) 60%), #050505;
+  --ink-fade: linear-gradient(180deg, #fff 28%, #a3a3a3 100%);
+}
+.starfield { opacity: .42; }
+
+/* ---------- Type: lighter, larger, white fading to grey ---------- */
+h1, h2, h3, h4 { font-weight: 500; }
+.section-heading h2, .project-intro h2, .about-copy h2, .contact-content h2 { letter-spacing: -.045em; }
+/* the words are wrapped by script.js, so the fade is painted on each word */
+.word-inner, .tr-word { background: var(--ink-fade); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: .2em; }
+/* room for the legs of g, p, q: the extra space is taken back so the line spacing stays the same */
+.word { padding-bottom: .22em; margin-bottom: -.42em; }
+.hero h1 { font-weight: 500; letter-spacing: -.055em; }
+
+/* ---------- Buttons: one solid, the rest dark glass ---------- */
+.button, .project-live-link, .nav-cta { border-radius: 14px; }
+.button { min-height: 48px; padding: 0 22px; }
+.button-primary { color: #000; background: #f2f2f2; box-shadow: none; }
+.button-primary:hover { background: #fff; box-shadow: 0 0 40px rgba(255, 255, 255, .22); }
+.button-ghost, .project-live-link, .nav-cta { color: var(--starlight); border: 1px solid var(--line-strong); background: var(--glass); }
+.button-ghost:hover, .project-live-link:hover, .nav-cta:hover { border-color: rgba(255, 255, 255, .3); background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .06)); }
+.text-link, .contact-email { color: var(--dust); text-decoration-color: rgba(255, 255, 255, .22); }
+.text-link:hover, .contact-email:hover { color: #fff; text-decoration-color: #fff; }
+
+/* ---------- Header ---------- */
+.site-header { border-bottom-color: rgba(255, 255, 255, .06); background: rgba(0, 0, 0, .84); }
+.scroll-progress { height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75)); }
+.menu-toggle { border-radius: 12px; background: var(--glass); }
+
+/* ---------- Hero: soft light falling across a dark room ---------- */
+.hero { position: relative; isolation: isolate; }
+.hero::before, .hero::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.hero::before { right: -12%; top: -34%; width: 70%; height: 120%; background: radial-gradient(closest-side, rgba(255, 246, 235, .13), rgba(255, 246, 235, .04) 55%, rgba(255, 246, 235, 0)); transform: rotate(24deg) scaleX(.62); }
+.hero::after { left: -10%; bottom: 13%; width: 120%; height: 74px; background: linear-gradient(90deg, rgba(255, 240, 222, 0) 8%, rgba(255, 240, 222, .1) 42%, rgba(255, 240, 222, .17) 72%, rgba(255, 240, 222, .03)); transform: rotate(11deg); filter: blur(22px); }
+
+/* the black, polished D (hero-mark.js); the flat logo is only the fallback */
+.orbit-mark { width: min(100%, 580px); aspect-ratio: 1; }
+.mark-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.mark-flat { width: 64%; height: 100%; margin: auto; display: block; }
+.is-3d .mark-3d { display: block; }
+.is-3d .mark-flat { display: none; }
+.om-glow { left: 14%; top: 60%; width: 72%; aspect-ratio: 3 / 1; opacity: .75; }
+
+/* ---------- Marquee: quieter, dissolving at both ends ---------- */
+.velocity { border-block-color: rgba(255, 255, 255, .06); -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.velocity-track { font-weight: 500; font-size: clamp(32px, 4.6vw, 68px); color: #d9d9d9; }
+.velocity-track i, .velocity-row-quiet .velocity-track i { color: #6b6b6b; font-size: .32em; }
+.velocity-row-quiet .velocity-track { color: #3b3b3b; -webkit-text-stroke: 0; }
+
+/* ---------- A surface: near-black panel with light catching its top edge ---------- */
+.benefit, .plan-card, .project-carousel, .service-list, .faq-list { position: relative; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: none; }
+.benefit::after, .plan-card::after, .project-carousel::before, .service-list::before, .faq-list::before { content: ""; position: absolute; z-index: 1; left: 12%; right: 12%; top: -1px; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); pointer-events: none; }
+
+/* Benefits: four panels, each with a small lit object */
+.constellation { gap: 16px; }
+.constellation-lines, .constellation-end { display: none; }
+.benefit { padding: 26px 26px 30px; }
+.benefit-star { position: relative; left: auto; top: auto; display: block; width: 64px; height: 64px; margin-bottom: 44px; border: 1px solid var(--line-strong); border-radius: 17px; background: radial-gradient(90% 90% at 50% 112%, rgba(255, 145, 40, .5), rgba(255, 122, 26, .12) 45%, transparent 70%), linear-gradient(160deg, #2b2b2b, #0b0b0b 58%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 16px 30px rgba(0, 0, 0, .6); transform: none; }
+.benefit-star::before { width: 38px; }
+.benefit-star::after { height: 38px; }
+.benefit h3 { font-size: 20px; }
+
+/* Services */
+.service-list { padding: 0 34px; }
+.service-row { align-items: center; padding: 34px 0; }
+.service-row:last-child::after { display: none; }
+.service-row h3 { font-size: clamp(24px, 2.4vw, 32px); }
+.service-tag, .plan-badge { padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--glass); color: #cfcfcf; font-family: var(--font); font-weight: 500; font-size: 13px; }
+
+/* Plans */
+.plan-grid { gap: 16px; }
+.plan-card:hover { border-color: rgba(255, 255, 255, .2); }
+.plan-card::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .075), rgba(255, 255, 255, 0) 70%); }
+.plan-tag, .slide-category { color: var(--dust); font-family: var(--font); font-weight: 500; font-size: 15px; }
+.plan-card h4 { margin-top: 22px; color: #fff; }
+.plan-list li { color: #d4d4d4; }
+.plan-list li::before { border-color: #8f8f8f; }
+.plan-meta { border: 1px solid var(--line); background: rgba(0, 0, 0, .45); }
+
+/* Projects: the recording sits in an app window */
+.project-carousel { background: #070707; }
+.carousel-tabs { padding: 12px; gap: 6px; border-bottom-color: var(--line); background: radial-gradient(60% 160% at 50% 0%, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0)); }
+.carousel-tab { padding: 10px 14px; border: 1px solid transparent; border-radius: 10px; font-weight: 500; }
+.carousel-tab.is-active { border-color: var(--line-strong); background: var(--glass); }
+.carousel-tab.is-active::after { display: none; }
+.video-toggle { border-radius: 14px; }
+.video-toggle:hover { background: #f2f2f2; color: #000; }
+
+/* Process: a white trace, colour only at the point it has reached */
+.trajectory-trail { stroke: rgba(255, 255, 255, .16); }
+.trajectory-line { stroke: rgba(255, 255, 255, .85); stroke-width: 1.5; }
+.trajectory-glow { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .45)); }
+.step-number { width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--glass); color: var(--starlight); font-weight: 500; font-size: 16px; letter-spacing: 0; }
+.step h3 { font-size: 19px; }
+
+/* About */
+.about-frame { border-radius: 22px; box-shadow: 0 40px 90px rgba(0, 0, 0, .8), 0 0 90px rgba(255, 255, 255, .05); }
+.about-orbit { border-width: 1.5px; border-top-color: rgba(255, 255, 255, .75); border-right-color: rgba(255, 255, 255, .3); border-left-color: rgba(255, 255, 255, .12); filter: drop-shadow(0 0 8px rgba(255, 255, 255, .3)); }
+
+/* FAQ */
+.faq-list { padding: 0 28px; }
+.faq-list details:first-child { border-top: 0; }
+.faq-list details:last-child { border-bottom: 0; }
+.faq-list summary { min-height: 76px; font-weight: 500; font-size: 18px; }
+.faq-list summary span { border-radius: 9px; background: var(--glass); }
+.faq-list summary span::before, .faq-list summary span::after { background: #cfcfcf; }
+.faq-list summary:hover span { border-color: rgba(255, 255, 255, .3); }
+
+/* Contact: a pool of light behind the last question */
+.contact::before { content: ""; position: absolute; left: 50%; top: 40px; width: min(1000px, 130vw); height: 520px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 246, 235, .075), rgba(255, 246, 235, 0)); pointer-events: none; }
+
+/* Footer: the same sunset, with the new logo and calmer light */
+.sun-corona { background: radial-gradient(closest-side, rgba(255, 150, 60, .34) 52%, rgba(255, 120, 40, .13) 64%, rgba(255, 120, 40, .04) 78%, rgba(255, 120, 40, 0) 100%); }
+.sun-ripple { border: 1px solid rgba(255, 255, 255, .28); box-shadow: none; }
+.sunset-horizon { height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5) 30%, #ffd9a8 50%, rgba(255, 255, 255, .5) 70%, rgba(255, 255, 255, 0)); box-shadow: 0 0 18px 1px rgba(255, 180, 110, .4); }
+.sunset-name { font-weight: 600; background-image: linear-gradient(180deg, #ffe3c2 0%, #fff 30%, #6f6f6f 100%); }
+.social-link { border-radius: 12px; background: var(--glass); }
+.social-link:hover { color: #fff; border-color: rgba(255, 255, 255, .3); box-shadow: none; }
+.footer-column h2 { font-size: 15px; }
+.footer-column a:hover { color: #fff; }
+.footer-bottom { color: #7d7d7d; }
+
+/* ---------- Responsive ---------- */
+/* no blur behind the header on phones, so it has to be almost solid */
+@media (hover: none), (pointer: coarse), (max-width: 900px) { .site-header { background: rgba(0, 0, 0, .97); } }
+@media (max-width: 1080px) {
+  .orbit-mark { width: min(100%, 460px); }
+  .service-list { padding: 0 26px; }
+  .step::before { top: 20px; }
+}
+@media (max-width: 900px) {
+  .orbit-mark { width: min(84%, 380px); }
+  .hero::after { bottom: 40%; }
+}
+@media (max-width: 760px) {
+  .constellation { gap: 12px; }
+  .benefit { padding: 22px; }
+  .benefit-star { width: 56px; height: 56px; margin-bottom: 26px; }
+  .service-list, .faq-list { padding: 0 20px; }
+  .service-row { padding: 26px 0; }
+  .service-tag { margin-bottom: 6px; font-size: 12px; }
+  .faq-list summary { min-height: 70px; font-size: 16px; }
+  .carousel-tabs { padding: 10px; }
+}
