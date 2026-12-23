@@ -789,7 +789,7 @@ function initMotion() {
   gsap.utils.toArray(".service-row").forEach((row) => {
     gsap.timeline({ scrollTrigger: { trigger: row, start: "top 94%", end: "top 62%", scrub: 0.6 } })
       .fromTo(row, { "--line-progress": 0 }, { "--line-progress": 1, ease: "none" }, 0)
-      .fromTo(row.querySelectorAll(row.closest(".has-cube") ? ":scope > p, .service-tag" : ":scope > h3, :scope > p, .service-tag"),
+      .fromTo(row.querySelectorAll(":scope > h3, :scope > p, .service-tag"),
         { y: 46, opacity: 0 }, { y: 0, opacity: 1, ease: "power2.out", stagger: 0.08 }, 0);
   });
   gsap.fromTo(".service-footnote", { opacity: 0, x: -20 }, {
@@ -816,7 +816,7 @@ function initMotion() {
   });
 
   /* Portfolio: the ring comes out of the dark */
-  gsap.fromTo(".ring-stage", { opacity: 0, scale: 0.92 }, {
+  if (!lite) gsap.fromTo(".ring-stage", { opacity: 0, scale: 0.92 }, {
     opacity: 1, scale: 1, ease: "power1.out",
     scrollTrigger: { trigger: ".ring-stage", start: "top 95%", end: "top 50%", scrub: 0.6 }
   });

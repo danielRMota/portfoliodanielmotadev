@@ -111,13 +111,10 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; margin: 0; }
 .benefit p { max-width: 30ch; margin: 12px 0 0; color: var(--dust); font-size: 15px; line-height: 1.7; }
 
 /* ---------- Services ---------- */
-/* the cube that throws the names of the services (service-cube.js) */
+/* the polished cube, same material as the D (hero-mark.js) */
 .services-heading { grid-template-columns: minmax(0, 1.42fr) 230px minmax(0, 1fr); align-items: center; gap: 24px; }
-.service-cube { position: relative; width: 100%; height: 190px; padding: 0; border: 0; border-radius: 24px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.service-cube:disabled { cursor: default; }
-.service-cube canvas { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; transform: translate(-50%, -50%); pointer-events: none; }
-.service-row > h3 { transform-origin: 0 50%; }
-.service-row > h3.is-inside { opacity: 0; }
+.service-cube { position: relative; height: 190px; }
+.service-cube canvas { position: absolute; left: 50%; top: 50%; width: 270px; height: 270px; transform: translate(-50%, -50%); pointer-events: none; }
 .service-list { border-top: 1px solid var(--line); }
 .service-row { position: relative; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) 170px; align-items: baseline; gap: 48px; padding: 38px 0; }
 .service-row::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); transform: scaleX(var(--line-progress, 1)); transform-origin: 0 50%; }
@@ -384,8 +381,7 @@ html.lenis { scroll-behavior: auto; }
   .section-heading { margin-bottom: 44px; }
   .section-heading-row { grid-template-columns: 1fr; gap: 0; }
   .section-heading-row > p { margin-top: 20px; }
-  .service-cube { width: 220px; height: 200px; margin: 22px auto 0; }
-  .service-cube canvas { width: 400px; height: 400px; }
+  .service-cube { height: 210px; margin-top: 14px; }
   .section-heading > p, .project-intro p, .about-copy > p { font-size: 16px; }
   .constellation { grid-template-columns: 1fr; gap: 40px; }
   .benefit { padding: 0 0 0 34px; }
