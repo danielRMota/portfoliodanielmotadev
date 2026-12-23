@@ -9,7 +9,24 @@
       "mobile": "assets/motalab-demo-mobile.mp4",
       "poster": "assets/motalab-demo-poster.webp",
       "legenda": "Gravação de tela navegando pelo site da MotaLab Clínica: combos de exames, equipe de especialistas, Cartão MotaLab e cadastro"
-    }
+    },
+    "telas": [
+      {
+        "nome": "Exames",
+        "segundo": 4.5,
+        "imagem": "assets/telas/motalab-exames.webp"
+      },
+      {
+        "nome": "Especialistas",
+        "segundo": 10.5,
+        "imagem": "assets/telas/motalab-especialistas.webp"
+      },
+      {
+        "nome": "Cartão",
+        "segundo": 19.5,
+        "imagem": "assets/telas/motalab-cartao.webp"
+      }
+    ]
   },
   {
     "nome": "EL Saúde & Estética",
@@ -21,6 +38,23 @@
       "mobile": "assets/elsaude-demo-mobile.mp4",
       "poster": "assets/elsaude-demo-poster.webp",
       "legenda": "Gravação de tela navegando pelo site da EL Saúde & Estética: procedimentos, antes e depois, agendamento com assistente virtual e dúvidas frequentes"
-    }
+    },
+    "telas": [
+      {
+        "nome": "Facial",
+        "segundo": 4.5,
+        "imagem": "assets/telas/elsaude-procedimentos.webp"
+      },
+      {
+        "nome": "Dra. Ericka",
+        "segundo": 28,
+        "imagem": "assets/telas/elsaude-dra-ericka.webp"
+      },
+      {
+        "nome": "Agenda",
+        "segundo": 13.5,
+        "imagem": "assets/telas/elsaude-agendamento.webp"
+      }
+    ]
   }
 ]

@@ -164,17 +164,25 @@
         <div class="project-intro">
           <div>
             <h2>Exemplos de sites feitos</h2>
-            <p>Gravações navegando por sites que eu criei e que já estão no ar. Escolha um projeto para ver.</p>
+            <p>Gravações navegando por sites que eu criei e que já estão no ar. Abra uma pasta e escolha uma tela para assistir.</p>
           </div>
         </div>
-        <div class="project-carousel" data-carousel aria-label="Demonstrações de sites feitos por Daniel Mota">
-          <!-- as abas e os slides são montados pelo script.js a partir de projetos.json -->
-          <div class="carousel-tabs" role="group" aria-label="Escolha o projeto" data-carousel-tabs></div>
-          <div class="carousel-viewport">
-            <div class="carousel-track" data-carousel-track aria-live="polite"></div>
-          </div>
-        </div>
+        <!-- as pastas são montadas pelo script.js a partir de projetos.json -->
+        <div class="folders" data-projetos></div>
       </div>
+      <dialog class="viewer" tabindex="-1" data-viewer aria-labelledby="viewer-title">
+        <div class="project-shot">
+          <video class="project-video" muted playsinline preload="none"></video>
+          <button class="viewer-close" type="button" data-viewer-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <button class="video-toggle" type="button" data-video-toggle aria-label="Reproduzir vídeo"><span class="video-toggle-icon" aria-hidden="true"></span></button>
+          <span class="video-progress" aria-hidden="true"><span data-video-progress></span></span>
+        </div>
+        <div class="slide-caption">
+          <div><h3 id="viewer-title"></h3><p data-viewer-text></p></div>
+          <div class="viewer-chapters" role="group" aria-label="Ir para uma parte da gravação" data-viewer-chapters></div>
+          <a class="project-live-link" target="_blank" rel="noopener noreferrer" data-viewer-link>Visitar o site</a>
+        </div>
+      </dialog>
     </section>
 
     <section class="process section" id="processo">
@@ -183,19 +191,23 @@
           <h2>Um processo simples, com você por perto.</h2>
           <p>Você acompanha as decisões e sabe o que vem em cada etapa do desenvolvimento. <a class="text-link" href="#contato">Conte sua ideia</a></p>
         </div>
-        <div class="trajectory">
-          <svg class="trajectory-path" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path class="trajectory-trail" d="M0 145.0 L25 144.8 L50 144.4 L75 143.8 L100 142.9 L125 141.9 L150 140.7 L175 139.4 L200 137.8 L225 136.1 L250 134.3 L275 132.3 L300 130.1 L325 127.8 L350 125.4 L375 122.8 L400 120.0 L425 117.1 L450 114.1 L475 111.0 L500 107.7 L525 104.2 L550 100.7 L575 97.0 L600 93.2 L625 89.2 L650 85.1 L675 80.9 L700 76.6 L725 72.1 L750 67.5 L775 62.8 L800 58.0 L825 53.0 L850 48.0 L875 42.8 L900 37.5 L925 32.0 L950 26.5 L975 20.8 L1000 15.0"/>
-          </svg>
-          <svg class="trajectory-path trajectory-glow" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path class="trajectory-line" d="M0 145.0 L25 144.8 L50 144.4 L75 143.8 L100 142.9 L125 141.9 L150 140.7 L175 139.4 L200 137.8 L225 136.1 L250 134.3 L275 132.3 L300 130.1 L325 127.8 L350 125.4 L375 122.8 L400 120.0 L425 117.1 L450 114.1 L475 111.0 L500 107.7 L525 104.2 L550 100.7 L575 97.0 L600 93.2 L625 89.2 L650 85.1 L675 80.9 L700 76.6 L725 72.1 L750 67.5 L775 62.8 L800 58.0 L825 53.0 L850 48.0 L875 42.8 L900 37.5 L925 32.0 L950 26.5 L975 20.8 L1000 15.0"/>
-          </svg>
-          <ol class="steps">
-          <li class="step" style="--y:145px"><span class="step-number">1</span><h3>Entendimento</h3><p>Conversamos sobre seu negócio, seu público e o que o site precisa alcançar.</p></li>
-          <li class="step" style="--y:134px"><span class="step-number">2</span><h3>Estrutura e conteúdo</h3><p>Organizamos as informações para que a mensagem seja clara e a navegação faça sentido.</p></li>
-          <li class="step" style="--y:108px"><span class="step-number">3</span><h3>Design e desenvolvimento</h3><p>Transformo a estrutura em uma experiência visual responsiva, alinhada à sua marca.</p></li>
-          <li class="step" style="--y:67px"><span class="step-number">4</span><h3>Revisão e entrega</h3><p>Revisamos o resultado juntos e alinhamos os próximos passos para publicar seu site.</p></li>
-          </ol>
+      </div>
+      <div class="process-carousel" role="group" aria-roledescription="carrossel" aria-label="Etapas do processo">
+        <ol class="process-stage">
+          <li class="process-card"><span class="process-number">1</span><div class="process-text"><h3>Entendimento</h3><p>Conversamos sobre seu negócio, seu público e o que o site precisa alcançar.</p></div></li>
+          <li class="process-card"><span class="process-number">2</span><div class="process-text"><h3>Estrutura e conteúdo</h3><p>Organizamos as informações para que a mensagem seja clara e a navegação faça sentido.</p></div></li>
+          <li class="process-card"><span class="process-number">3</span><div class="process-text"><h3>Design e desenvolvimento</h3><p>Transformo a estrutura em uma experiência visual responsiva, alinhada à sua marca.</p></div></li>
+          <li class="process-card"><span class="process-number">4</span><div class="process-text"><h3>Revisão e entrega</h3><p>Revisamos o resultado juntos e alinhamos os próximos passos para publicar seu site.</p></div></li>
+        </ol>
+        <div class="container process-controls">
+          <button class="process-arrow" type="button" data-process-prev aria-label="Etapa anterior"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+          <div class="process-tabs">
+          <button class="process-tab" type="button"><span class="process-tab-bar"><i></i></span><span class="process-tab-name">Entendimento</span></button>
+          <button class="process-tab" type="button"><span class="process-tab-bar"><i></i></span><span class="process-tab-name">Estrutura e conteúdo</span></button>
+          <button class="process-tab" type="button"><span class="process-tab-bar"><i></i></span><span class="process-tab-name">Design e desenvolvimento</span></button>
+          <button class="process-tab" type="button"><span class="process-tab-bar"><i></i></span><span class="process-tab-name">Revisão e entrega</span></button>
+          </div>
+          <button class="process-arrow" type="button" data-process-next aria-label="Próxima etapa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
         </div>
       </div>
     </section>

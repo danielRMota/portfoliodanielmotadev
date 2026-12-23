@@ -61,8 +61,8 @@ h1, h2, h3, h4 { font-weight: 500; }
 .velocity-row-quiet .velocity-track { color: #3b3b3b; -webkit-text-stroke: 0; }
 
 /* ---------- A surface: near-black panel with light catching its top edge ---------- */
-.benefit, .plan-card, .project-carousel, .service-list, .faq-list { position: relative; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: none; }
-.benefit::after, .plan-card::after, .project-carousel::before, .service-list::before, .faq-list::before { content: ""; position: absolute; z-index: 1; left: 12%; right: 12%; top: -1px; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); pointer-events: none; }
+.benefit, .plan-card, .folder-card, .service-list, .faq-list { position: relative; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: none; }
+.benefit::after, .plan-card::after, .folder-card::before, .service-list::before, .faq-list::before { content: ""; position: absolute; z-index: 1; left: 12%; right: 12%; top: -1px; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); pointer-events: none; }
 
 /* Benefits: four panels, each with a small lit object */
 .constellation { gap: 16px; }
@@ -91,20 +91,8 @@ h1, h2, h3, h4 { font-weight: 500; }
 .plan-meta { border: 1px solid var(--line); background: rgba(0, 0, 0, .45); }
 
 /* Projects: the recording sits in an app window */
-.project-carousel { background: #070707; }
-.carousel-tabs { padding: 12px; gap: 6px; border-bottom-color: var(--line); background: radial-gradient(60% 160% at 50% 0%, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0)); }
-.carousel-tab { padding: 10px 14px; border: 1px solid transparent; border-radius: 10px; font-weight: 500; }
-.carousel-tab.is-active { border-color: var(--line-strong); background: var(--glass); }
-.carousel-tab.is-active::after { display: none; }
 .video-toggle { border-radius: 14px; }
 .video-toggle:hover { background: #f2f2f2; color: #000; }
-
-/* Process: a white trace, colour only at the point it has reached */
-.trajectory-trail { stroke: rgba(255, 255, 255, .16); }
-.trajectory-line { stroke: rgba(255, 255, 255, .85); stroke-width: 1.5; }
-.trajectory-glow { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .45)); }
-.step-number { width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--glass); color: var(--starlight); font-weight: 500; font-size: 16px; letter-spacing: 0; }
-.step h3 { font-size: 19px; }
 
 /* About */
 .about-frame { border-radius: 22px; box-shadow: 0 40px 90px rgba(0, 0, 0, .8), 0 0 90px rgba(255, 255, 255, .05); }
@@ -139,7 +127,6 @@ h1, h2, h3, h4 { font-weight: 500; }
 @media (max-width: 1080px) {
   .orbit-mark { width: min(100%, 460px); }
   .service-list { padding: 0 26px; }
-  .step::before { top: 20px; }
 }
 @media (max-width: 900px) {
   .orbit-mark { width: min(84%, 380px); }
@@ -153,5 +140,4 @@ h1, h2, h3, h4 { font-weight: 500; }
   .service-row { padding: 26px 0; }
   .service-tag { margin-bottom: 6px; font-size: 12px; }
   .faq-list summary { min-height: 70px; font-size: 16px; }
-  .carousel-tabs { padding: 10px; }
 }

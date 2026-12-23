@@ -190,169 +190,383 @@ async function buscarProjetos() {
   return await resposta.json();
 }
 
-function criarAba(projeto) {
-  return `<button class="carousel-tab" type="button" data-carousel-dot>${escapar(projeto.nome)}</button>`;
+// cada tela é um card que sai da pasta e abre a gravação no segundo indicado em projetos.json
+function criarTela(tela, indice, nome) {
+  return `
+    <button class="folder-photo" type="button" data-segundo="${Number(tela.segundo)}" aria-label="Assistir à gravação de ${escapar(nome)}: ${escapar(tela.nome)}">
+      <img src="${escapar(tela.imagem)}" width="480" height="600" alt="" loading="lazy" decoding="async">
+      <span>${escapar(tela.nome)}</span>
+    </button>`;
 }
 
-function criarSlide(projeto, indice) {
-  const { nome, titulo, descricao, url, video } = projeto;
+function criarPasta(projeto) {
+  const { nome, titulo, url, telas } = projeto;
+  // camadas empilhadas dão espessura de verdade às duas partes da pasta
+  const camadas = Array.from({ length: 6 }, (_, i) => `<i style="--z:${i}"></i>`).join("");
   return `
-    <article class="project-slide" data-slide="${indice}">
-      <div class="project-shot">
-        <video class="project-video" data-demo-video data-src="${escapar(video.desktop)}" data-src-mobile="${escapar(video.mobile)}" poster="${escapar(video.poster)}" muted playsinline preload="none" aria-label="${escapar(video.legenda)}"></video>
-        <button class="video-toggle" type="button" data-video-toggle aria-label="Reproduzir vídeo"><span class="video-toggle-icon" aria-hidden="true"></span></button>
-        <span class="video-progress" aria-hidden="true"><span data-video-progress></span></span>
+    <article class="folder-card">
+      <div class="folder-scene">
+        <div class="folder">
+          <div class="folder-back" aria-hidden="true">${camadas}</div>
+          ${telas.map((tela, i) => criarTela(tela, i, nome)).join("")}
+          <div class="folder-front" aria-hidden="true">${camadas}
+            <div class="folder-face"><svg viewBox="0 0 256 256"><path d="M20 8H116A120 120 0 0 1 202.95 45.3A186 186 0 0 1 20 157.61Z"/><path d="M20 195.68A224 224 0 0 0 226.96 82.3A120 120 0 0 1 116 248H20Z"/></svg></div>
+          </div>
+        </div>
       </div>
-      <div class="slide-caption">
-        <div><span class="slide-category">${escapar(nome)}</span><h3>${escapar(titulo)}</h3><p>${escapar(descricao)}</p></div>
-        <a class="project-live-link" href="${escapar(url)}" target="_blank" rel="noopener noreferrer">Visitar o site</a>
+      <h3>${escapar(nome)}</h3>
+      <p>${escapar(titulo)}</p>
+      <div class="folder-actions">
+        <button class="project-live-link" type="button" data-assistir aria-label="Assistir à gravação de ${escapar(nome)}">Assistir</button>
+        <a class="text-link" href="${escapar(url)}" target="_blank" rel="noopener noreferrer">Visitar o site</a>
       </div>
     </article>`;
 }
 
-function montarProjetos(carousel, projetos) {
-  carousel.querySelector("[data-carousel-tabs]").innerHTML = projetos.map(criarAba).join("");
-  carousel.querySelector("[data-carousel-track]").innerHTML = projetos.map(criarSlide).join("");
+function montarProjetos(lista, projetos) {
+  lista.innerHTML = projetos.map(criarPasta).join("");
 }
 
-function mostrarErroProjetos(carousel) {
-  carousel.querySelector("[data-carousel-tabs]").hidden = true;
-  carousel.querySelector("[data-carousel-track]").innerHTML =
-    '<p class="carousel-error">Não foi possível carregar os projetos agora. Tente recarregar a página.</p>';
+function mostrarErroProjetos(lista) {
+  lista.innerHTML = '<p class="carousel-error">Não foi possível carregar os projetos agora. Tente recarregar a página.</p>';
 }
 
-/* ---------- Carousel: one recorded project per slide ---------- */
-function iniciarCarrossel(carousel) {
-  const track = carousel.querySelector("[data-carousel-track]");
-  const slides = [...carousel.querySelectorAll("[data-slide]")];
-  const tabs = [...carousel.querySelectorAll("[data-carousel-dot]")];
-  const viewport = carousel.querySelector(".carousel-viewport");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const small = window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
-  let activeIndex = 0;
-  let touchStartX = null;
-  let carouselInView = false;
-  let carouselNear = false;
+/* ---------- Project folders: they lean towards the mouse; on touch screens they open by themselves ---------- */
+function iniciarPastas(lista, projetos, abrirGravacao) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const touch = window.matchMedia("(hover: none), (pointer: coarse), (max-width: 900px)").matches;
+  const cards = [...lista.querySelectorAll(".folder-card")];
 
-  // every slide carries its own recording, play/pause button and progress bar
-  const players = slides.map((slide) => {
-    const video = slide.querySelector("[data-demo-video]");
-    if (!video) return null;
-    const player = { slide, video, toggle: slide.querySelector("[data-video-toggle]"), bar: slide.querySelector("[data-video-progress]"), pausedByUser: false };
-    const paint = () => {
-      if (player.bar) player.bar.style.transform = `scaleX(${video.duration ? video.currentTime / video.duration : 0})`;
-      if (!video.paused) requestAnimationFrame(paint);
-    };
-    video.addEventListener("play", () => {
-      slide.classList.add("is-video-playing");
-      player.toggle?.setAttribute("aria-label", "Pausar vídeo");
-      requestAnimationFrame(paint);
+  cards.forEach((card, i) => {
+    const projeto = projetos[i];
+    const play = card.querySelector("[data-assistir]");
+    const front = card.querySelector(".folder-front");
+    card.querySelectorAll(".folder-photo").forEach((photo) => {
+      photo.addEventListener("click", () => abrirGravacao(projeto, Number(photo.dataset.segundo), photo));
     });
-    video.addEventListener("pause", () => {
-      slide.classList.remove("is-video-playing");
-      player.toggle?.setAttribute("aria-label", "Reproduzir vídeo");
-      paint();
+    play.addEventListener("click", () => abrirGravacao(projeto, 0, front));
+    front.addEventListener("click", () => abrirGravacao(projeto, 0, front));
+
+    if (touch || still) return;
+    card.addEventListener("pointermove", (event) => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--tx", ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
+      card.style.setProperty("--ty", ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
     });
-    // when a recording finishes, move on to the next project (the last one loops back to the first)
-    video.addEventListener("ended", () => {
-      if (slides.length > 1) showSlide(activeIndex + 1);
-      else { video.currentTime = 0; sync(); }
+    card.addEventListener("pointerleave", () => {
+      card.style.setProperty("--tx", 0);
+      card.style.setProperty("--ty", 0);
     });
-    player.toggle?.addEventListener("click", () => {
-      if (video.paused) {
-        player.pausedByUser = false;
-        if (video.ended) video.currentTime = 0;
-        load(player);
-        video.play().catch(() => {});
-      } else {
-        player.pausedByUser = true;
-        video.pause();
-      }
-    });
-    return player;
   });
 
-  // a recording is only downloaded once its slide is (about to be) shown
-  const load = (player) => {
-    if (!player || player.video.getAttribute("src")) return;
-    player.video.src = (small && player.video.dataset.srcMobile) || player.video.dataset.src;
-    player.video.preload = "auto";
+  if (touch) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.target.parentElement.classList.toggle("is-open", entry.isIntersecting));
+    }, { rootMargin: "-38% 0px -38% 0px" });
+    cards.forEach((card) => observer.observe(card.querySelector(".folder-scene")));
+  }
+}
+
+/* ---------- Viewer: the chosen screen grows into the full recording ---------- */
+function criarVisualizador() {
+  const viewer = document.querySelector("[data-viewer]");
+  const video = viewer.querySelector("video");
+  const toggle = viewer.querySelector("[data-video-toggle]");
+  const bar = viewer.querySelector("[data-video-progress]");
+  const chapters = viewer.querySelector("[data-viewer-chapters]");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small = window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+  let telas = [];
+  let origin = null;
+
+  const paint = () => {
+    bar.style.transform = `scaleX(${video.duration ? video.currentTime / video.duration : 0})`;
+    // the current part is the last one that has already started
+    const started = telas.filter((tela) => tela.segundo <= video.currentTime + 0.3).sort((a, b) => b.segundo - a.segundo)[0];
+    [...chapters.children].forEach((button, i) => button.classList.toggle("is-active", telas[i] === started));
+    if (!video.paused) requestAnimationFrame(paint);
+  };
+  const play = () => video.play().catch(() => {});
+  const seek = (second) => {
+    if (video.readyState >= 1) video.currentTime = second;
+    else video.addEventListener("loadedmetadata", () => { video.currentTime = second; }, { once: true });
   };
 
-  // only the visible slide's recording plays, and only while the carousel is on screen
-  const sync = () => {
-    players.forEach((player, i) => {
-      if (!player) return;
-      const shouldPlay = i === activeIndex && carouselInView && !player.pausedByUser && !reducedMotion.matches && !document.hidden;
-      if (shouldPlay) { load(player); if (player.video.paused) player.video.play().catch(() => {}); }
-      else if (!player.video.paused) player.video.pause();
-    });
+  video.loop = true;
+  video.addEventListener("play", () => {
+    viewer.classList.add("is-video-playing");
+    toggle.setAttribute("aria-label", "Pausar vídeo");
+    requestAnimationFrame(paint);
+  });
+  video.addEventListener("pause", () => {
+    viewer.classList.remove("is-video-playing");
+    toggle.setAttribute("aria-label", "Reproduzir vídeo");
+  });
+  video.addEventListener("seeked", paint);
+  toggle.addEventListener("click", () => { if (video.paused) play(); else video.pause(); });
+
+  // from the card's place on the page to the viewer's place on the screen
+  const fromOrigin = () => {
+    const start = origin?.getBoundingClientRect();
+    const end = viewer.getBoundingClientRect();
+    if (!start?.width || !end.width) return "scale(.94)";
+    const x = start.left + start.width / 2 - (end.left + end.width / 2);
+    const y = start.top + start.height / 2 - (end.top + end.height / 2);
+    return `translate(${x}px, ${y}px) scale(${start.width / end.width}, ${start.height / end.height})`;
   };
 
-  function showSlide(index) {
-    const previousIndex = activeIndex;
-    activeIndex = (index + slides.length) % slides.length;
-    track.style.transform = `translateX(-${activeIndex * 100}%)`;
-    slides.forEach((slide, i) => {
-      slide.setAttribute("aria-hidden", String(i !== activeIndex));
-      slide.inert = i !== activeIndex;
-    });
-    tabs.forEach((tab, i) => {
-      const active = i === activeIndex;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-pressed", String(active));
-    });
-    const player = players[activeIndex];
-    if (player && previousIndex !== activeIndex) {
-      player.video.currentTime = 0;
-      player.pausedByUser = false;
+  function abrir(projeto, segundo, element) {
+    const { nome, descricao, url, video: gravacao } = projeto;
+    telas = projeto.telas;
+    origin = element;
+    viewer.querySelector("#viewer-title").textContent = nome;
+    viewer.querySelector("[data-viewer-text]").textContent = descricao;
+    viewer.querySelector("[data-viewer-link]").href = url;
+    chapters.innerHTML = telas.map((tela) => `<button class="viewer-chapter" type="button">${escapar(tela.nome)}</button>`).join("");
+    [...chapters.children].forEach((button, i) => button.addEventListener("click", () => { seek(telas[i].segundo); play(); }));
+
+    const source = small ? gravacao.mobile : gravacao.desktop;
+    video.setAttribute("aria-label", gravacao.legenda);
+    if (video.getAttribute("src") !== source) {
+      video.poster = gravacao.poster;
+      video.src = source;
     }
-    if (carouselNear) load(player);
-    sync();
+    seek(segundo);
+
+    viewer.showModal();
+    viewer.focus({ preventScroll: true });
+    root.classList.add("viewer-open");
+    document.dispatchEvent(new CustomEvent("viewer:open"));
+    if (!still) {
+      viewer.animate([{ transform: fromOrigin(), opacity: 0.2 }, { opacity: 1, offset: 0.45 }, { transform: "none", opacity: 1 }],
+        { duration: 620, easing: "cubic-bezier(.2, .85, .2, 1)" });
+    }
+    play();
   }
 
-  tabs.forEach((tab, i) => tab.addEventListener("click", () => showSlide(i)));
-  document.addEventListener("visibilitychange", sync);
-  viewport?.addEventListener("touchstart", (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
-  viewport?.addEventListener("touchend", (event) => {
-    if (touchStartX === null) return;
-    const distance = event.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(distance) > 45) showSlide(activeIndex + (distance < 0 ? 1 : -1));
-    touchStartX = null;
-  }, { passive: true });
-
-  if ("IntersectionObserver" in window) {
-    const nearObserver = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { carouselNear = true; load(players[activeIndex]); nearObserver.disconnect(); }
-    }, { rootMargin: "600px 0px" });
-    nearObserver.observe(carousel);
-    new IntersectionObserver(([entry]) => {
-      carouselInView = entry.isIntersecting;
-      sync();
-    }, { threshold: 0.35 }).observe(carousel);
-  } else {
-    carouselNear = true;
-    carouselInView = true;
+  let closing = false;
+  function fechar() {
+    if (closing) return;
+    video.pause();
+    if (still) { viewer.close(); return; }
+    closing = true;
+    viewer.classList.add("is-closing");
+    viewer.animate([{ transform: "none", opacity: 1 }, { transform: fromOrigin(), opacity: 0 }],
+      { duration: 340, easing: "cubic-bezier(.5, 0, .8, .4)", fill: "forwards" }).finished.then((animation) => {
+      viewer.close();
+      animation.cancel();
+    });
   }
 
-  showSlide(0);
+  viewer.querySelector("[data-viewer-close]").addEventListener("click", fechar);
+  viewer.addEventListener("cancel", (event) => { event.preventDefault(); fechar(); });
+  viewer.addEventListener("click", (event) => { if (event.target === viewer) fechar(); });
+  viewer.addEventListener("close", () => {
+    closing = false;
+    video.pause();
+    viewer.classList.remove("is-closing");
+    root.classList.remove("viewer-open");
+    document.dispatchEvent(new CustomEvent("viewer:close"));
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) video.pause(); });
+  return abrir;
 }
 
 /* ---------- Motion (GSAP + ScrollTrigger + Lenis) ---------- */
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motionLibsReady = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
 
-// a ordem importa: buscar os projetos → montar os slides → ligar o carrossel → animar a página
+/* ---------- Process: 3D carousel (drag, swipe, arrows, keyboard, tabs) ---------- */
+(() => {
+  const carousel = document.querySelector(".process-carousel");
+  if (!carousel) return;
+  const stage = carousel.querySelector(".process-stage");
+  const cards = [...stage.children];
+  const tabs = [...carousel.querySelectorAll(".process-tab")];
+  const prev = carousel.querySelector("[data-process-prev]");
+  const next = carousel.querySelector("[data-process-next]");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const last = cards.length - 1;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  let target = 0;                          // the step that should be in front
+  let position = 0;                        // where the row is now (1.5 = between steps 2 and 3)
+  let spread = still.matches ? 1 : 0;      // 0 = cards piled up, 1 = row open
+  let opened = still.matches;
+  let tilt = { x: 0, y: 0, toX: 0, toY: 0 };
+  let cardWidth = 0;
+  let shift = 0;
+  let drag = null;
+  let frame = 0;
+  let lastTime = 0;
+
+  carousel.classList.add("is-3d");
+
+  const measure = () => {
+    cardWidth = cards[0].offsetWidth;
+    // on wide screens the front card walks from left to right with the steps, so the row stays balanced
+    shift = clamp((window.innerWidth - 760) * 0.2, 0, 130);
+    render();
+  };
+
+  function render() {
+    const center = (position - last / 2) * shift;
+    // the vanishing point follows the front card, so both sides recede evenly
+    stage.style.perspectiveOrigin = `calc(50% + ${center.toFixed(2)}px) 45%`;
+    cards.forEach((card, i) => {
+      const offset = i - position;
+      const far = Math.abs(offset);
+      const front = Math.max(0, 1 - far);
+      const x = Math.sign(offset) * cardWidth * (1.03 * far + 0.085 * far * far) * spread + center;
+      const y = (1 - spread) * 60;
+      const turn = -clamp(offset, -1, 1) * 20 * spread + tilt.x * front;
+      const lift = tilt.y * front + (1 - spread) * 14;
+      card.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${(-130 * far).toFixed(2)}px) rotateY(${turn.toFixed(2)}deg) rotateX(${lift.toFixed(2)}deg)`;
+      card.style.zIndex = String(100 - Math.round(far * 10));
+      card.style.setProperty("--shade", clamp(far * 0.24, 0, 0.66).toFixed(3));
+    });
+    tabs.forEach((tab, i) => tab.style.setProperty("--fill", clamp(position - i + 1, 0, 1).toFixed(3)));
+  }
+
+  function tick(time) {
+    const dt = Math.min((time - lastTime) / 1000, 0.05);
+    lastTime = time;
+    const ease = (speed) => 1 - Math.exp(-dt * speed);
+    if (!drag?.moving) position += (target - position) * ease(8);
+    spread += ((opened ? 1 : 0) - spread) * ease(4);
+    tilt.x += (tilt.toX - tilt.x) * ease(9);
+    tilt.y += (tilt.toY - tilt.y) * ease(9);
+    const rest = Math.abs(target - position) + Math.abs((opened ? 1 : 0) - spread) + (Math.abs(tilt.toX - tilt.x) + Math.abs(tilt.toY - tilt.y)) / 20;
+    const settled = !drag?.moving && rest < 0.002;
+    if (settled) {
+      position = target;
+      spread = opened ? 1 : 0;
+    }
+    render();
+    frame = settled ? 0 : requestAnimationFrame(tick);
+  }
+
+  function wake() {
+    if (frame) return;
+    lastTime = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function goTo(index) {
+    target = clamp(index, 0, last);
+    tabs.forEach((tab, i) => {
+      tab.classList.toggle("is-active", i === target);
+      if (i === target) tab.setAttribute("aria-current", "step");
+      else tab.removeAttribute("aria-current");
+    });
+    prev.setAttribute("aria-disabled", String(target === 0));
+    next.setAttribute("aria-disabled", String(target === last));
+    if (still.matches) {
+      position = target;
+      render();
+    } else wake();
+  }
+
+  prev.addEventListener("click", () => goTo(target - 1));
+  next.addEventListener("click", () => goTo(target + 1));
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => goTo(i)));
+  carousel.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    goTo(target + (event.key === "ArrowRight" ? 1 : -1));
+  });
+
+  /* Drag and swipe. Vertical swipes still scroll the page (touch-action: pan-y) */
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    drag = { id: event.pointerId, startX: event.clientX, from: position, x: event.clientX, time: event.timeStamp, speed: 0, moving: false };
+  });
+  window.addEventListener("pointermove", (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const moved = event.clientX - drag.startX;
+    if (!drag.moving) {
+      if (Math.abs(moved) < 6) return;
+      drag.moving = true;
+      stage.setPointerCapture(drag.id);
+      stage.classList.add("is-dragging");
+      tilt.toX = tilt.toY = 0;
+    }
+    const elapsed = Math.max(event.timeStamp - drag.time, 1);
+    drag.speed = drag.speed * 0.6 + ((event.clientX - drag.x) / elapsed) * 0.4;
+    drag.x = event.clientX;
+    drag.time = event.timeStamp;
+    let to = drag.from - moved / cardWidth;
+    if (to < 0) to *= 0.3;                               // resistance at both ends
+    if (to > last) to = last + (to - last) * 0.3;
+    position = to;
+    wake();
+  });
+  const release = (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const { moving, from, speed, x, startX, time } = drag;
+    drag = null;
+    stage.classList.remove("is-dragging");
+    if (moving) {
+      // a quick flick moves one step even when the finger travelled little
+      const flick = event.timeStamp - time < 80 && Math.abs(speed) > 0.35;
+      const start = Math.round(from);
+      goTo(flick ? start + (speed < 0 ? 1 : -1) : Math.round(position));
+      return;
+    }
+    if (event.type !== "pointerup" || Math.abs(x - startX) > 6) return;
+    const card = document.elementFromPoint(event.clientX, event.clientY)?.closest(".process-card");
+    if (card) goTo(cards.indexOf(card));
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+
+  /* The front card leans towards the mouse */
+  if (canHover && !still.matches) {
+    stage.addEventListener("pointermove", (event) => {
+      if (drag?.moving) return;
+      const box = cards[target].getBoundingClientRect();
+      const px = clamp((event.clientX - box.left) / box.width, 0, 1);
+      const py = clamp((event.clientY - box.top) / box.height, 0, 1);
+      const over = event.target.closest(".process-card") === cards[target];
+      tilt.toX = over ? (px - 0.5) * 16 : 0;
+      tilt.toY = over ? (0.5 - py) * 12 : 0;
+      if (over) {
+        cards[target].style.setProperty("--mx", `${px * 100}%`);
+        cards[target].style.setProperty("--my", `${py * 100}%`);
+      }
+      wake();
+    });
+    stage.addEventListener("pointerleave", () => { tilt.toX = tilt.toY = 0; wake(); });
+  }
+
+  /* The pile opens into a row the first time it is seen */
+  if (!opened) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      opened = true;
+      wake();
+    }, { threshold: 0.35 });
+    observer.observe(stage);
+  }
+
+  window.addEventListener("resize", measure);
+  measure();
+  goTo(0);
+})();
+
+// a ordem importa: buscar os projetos → montar as pastas → ligar as pastas → animar a página
 async function iniciarPagina() {
-  const carousel = document.querySelector("[data-carousel]");
-  if (carousel) {
+  const lista = document.querySelector("[data-projetos]");
+  if (lista) {
     try {
       const projetos = await buscarProjetos();
-      montarProjetos(carousel, projetos);
-      iniciarCarrossel(carousel);
+      montarProjetos(lista, projetos);
+      iniciarPastas(lista, projetos, criarVisualizador());
     } catch (erro) {
       console.error("Não foi possível carregar os projetos:", erro);
-      mostrarErroProjetos(carousel);
+      mostrarErroProjetos(lista);
     }
   }
 
@@ -417,6 +631,9 @@ function initMotion() {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
+    // the page stays still while a recording is open
+    document.addEventListener("viewer:open", () => lenis.stop());
+    document.addEventListener("viewer:close", () => lenis.start());
   }
 
   /* Header: hide on scroll down, show on scroll up */
@@ -613,42 +830,13 @@ function initMotion() {
     scrollTrigger: { trigger: ".plans-note", start: "top 98%", end: "top 85%", scrub: 0.6 }
   });
 
-  /* Portfolio: the showcase opens like a window as you scroll */
-  gsap.timeline({ scrollTrigger: { trigger: ".project-carousel", start: "top 96%", end: "top 25%", scrub: 0.8 } })
-    .fromTo(".project-carousel",
-      lite ? { scale: 0.88, y: 50, opacity: 0.4 } : { clipPath: "inset(12% 9% 12% 9% round 28px)" },
-      lite ? { scale: 1, y: 0, opacity: 1, ease: "power1.out" } : { clipPath: "inset(0% 0% 0% 0% round 10px)", ease: "power1.out" }, 0)
-    .fromTo(".project-shot img, .project-shot video", { scale: 1.28 }, { scale: 1, ease: "power1.out" }, 0)
-    .fromTo(".slide-caption", { y: 40, opacity: 0 }, { y: 0, opacity: 1, ease: "power1.out" }, 0.35);
-
-  /* Process: the launch trajectory is traced left to right and lights each step it reaches */
-  const stepsList = document.querySelector(".steps");
-  if (stepsList) {
-    stepsList.classList.add("is-tracking");
-    const steps = gsap.utils.toArray(".step");
-    const glow = document.querySelector(".trajectory-glow");
-    const horizontal = glow && getComputedStyle(glow).display !== "none";
-    if (horizontal) {
-      // light a step once the traced line passes its x position (0, 25, 50, 75%)
-      gsap.fromTo(glow, { clipPath: "inset(-30% 100% -30% 0%)" }, {
-        clipPath: "inset(-30% 0% -30% 0%)", ease: "none",
-        // the tween's own progress follows the drawn line (scrub lag included), not the raw scroll
-        onUpdate() {
-          const drawn = this.progress();
-          steps.forEach((step, i) => step.classList.toggle("is-active", drawn >= i * 0.25 + 0.01));
-        },
-        scrollTrigger: { trigger: ".trajectory", start: "top 75%", end: "top 20%", scrub: 0.5 }
-      });
-    } else {
-      steps.forEach((step) => {
-        ScrollTrigger.create({
-          trigger: step, start: "top 70%",
-          onEnter: () => step.classList.add("is-active"),
-          onLeaveBack: () => step.classList.remove("is-active")
-        });
-      });
-    }
-  }
+  /* Portfolio: the folders rise from the floor, one after the other */
+  gsap.utils.toArray(".folder-card").forEach((card, index) => {
+    gsap.fromTo(card, { y: 90 + index * 40, opacity: 0 }, {
+      y: 0, opacity: 1, ease: "power2.out",
+      scrollTrigger: { trigger: card, start: "top 98%", end: "top 58%", scrub: 0.7 }
+    });
+  });
 
   /* About: the portrait unveils from the bottom while its orbit swings into place */
   gsap.timeline({ scrollTrigger: { trigger: ".about-photo", start: "top 88%", end: "top 35%", scrub: 0.7 } })
