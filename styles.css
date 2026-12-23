@@ -148,28 +148,42 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; margin: 0; }
 .project-intro p { max-width: 58ch; margin: 18px 0 0; color: var(--dust); font-size: 17px; line-height: 1.7; }
 .project-live-link { flex: 0 0 auto; padding: 13px 20px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 15px; font-weight: 600; transition: background .2s ease, border-color .2s ease; }
 .project-live-link:hover { border-color: var(--ember); background: rgba(255, 145, 40, .08); }
-/* the screens of each site on a 3D ring (project-ring.js); without WebGL2 they are a plain row */
-.ring-stage { display: none; }
-.ring-screens { display: flex; gap: 18px; width: min(var(--max), calc(100% - 64px)); margin: 0 auto; padding: 4px 0 16px; overflow-x: auto; list-style: none; }
-.ring-screen { position: relative; display: block; width: min(560px, 78vw); padding: 0; overflow: hidden; border: 0; border-radius: 18px; background: #111; cursor: pointer; }
-.ring-screen img { width: 100%; height: auto; }
-.ring-screen span { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 16px 14px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .85)); color: #fff; font-size: 16px; font-weight: 600; text-align: left; }
-.ring.is-3d .ring-screens { display: none; }
-.ring.is-3d .ring-stage { width: min(100%, 1560px); height: clamp(450px, 41vw, 600px); display: block; margin-inline: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.ring.is-3d .ring-stage.is-dragging { cursor: grabbing; }
-.ring-stage canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .8s ease; }
-.ring-stage.is-ready canvas { opacity: 1; }
-.ring-panel { display: flex; align-items: center; justify-content: center; gap: 40px; margin-top: 28px; }
-.ring:not(.is-3d) :is([data-ring-prev], [data-ring-next], .ring-tabs) { display: none; }
-.ring-info { display: grid; justify-items: center; gap: 14px; text-align: center; }
-.ring-info p { margin: 0; color: var(--dust); font-size: 16px; line-height: 1.6; }
-.ring-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.ring-actions { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 6px; }
-.ring-actions button { color: var(--starlight); font-family: var(--font); cursor: pointer; }
-/* the phone version of the sites is tall */
-@media (max-width: 900px) { .ring.is-3d .ring-stage { height: 610px; } }
-/* wider than the stage: soften the cut at both ends */
-@media (min-width: 1561px) { .ring-stage { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); } }
+/* each site: a computer window with a phone in front, side by side in depth (project-carousel.js) */
+.sites-stage { --scene: min(760px, 56vw); position: relative; height: calc(var(--scene) * .68); display: grid; justify-items: center; align-items: start; perspective: 1500px; perspective-origin: 50% 42%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sites-stage.is-dragging { cursor: grabbing; }
+.scene { --tone: 255, 200, 61; grid-area: 1 / 1; position: relative; width: var(--scene); transform-style: preserve-3d; will-change: transform; }
+.scene-2 { --tone: 237, 73, 56; }
+.scene-3 { --tone: 255, 122, 26; }
+/* the light of each site, behind it */
+.scene-glow { position: absolute; inset: -14% -16% -22%; background: radial-gradient(closest-side, rgba(var(--tone), .5), rgba(var(--tone), .15) 55%, rgba(var(--tone), 0)); transform: translateZ(-60px); pointer-events: none; }
+.scene-window, .scene-phone { overflow: hidden; background: #0b0b0b; will-change: transform, opacity; }
+.scene-window { position: relative; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 -1px 0 1px rgba(var(--tone), .55), 0 40px 80px rgba(0, 0, 0, .6); }
+.scene-window img, .scene-phone img { width: 100%; height: auto; display: block; pointer-events: none; }
+.scene-bar { height: 34px; display: grid; place-items: center; background: linear-gradient(180deg, #1d1d1d, #121212); color: #b9b9b9; font-size: 13px; }
+.scene-phone { position: absolute; right: -8%; bottom: -13%; width: 23%; padding: 6px; border-radius: 26px; background: linear-gradient(150deg, #3a3a3a, #0c0c0c 40%, #1c1c1c); box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 0 34px rgba(var(--tone), .28), -18px 30px 60px rgba(0, 0, 0, .7); }
+.scene-phone img { border-radius: 20px; }
+.scene-play { pointer-events: none; position: absolute; left: 18px; bottom: 18px; width: 52px; height: 52px; border-radius: 50%; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); transition: transform .25s var(--ease); }
+.scene-play::before { content: ""; position: absolute; left: 21px; top: 17px; border: solid transparent; border-width: 9px 0 9px 14px; border-left-color: #120a03; }
+.scene-window:hover + .scene-play { transform: scale(1.1); }
+@keyframes phone-float { 50% { translate: 0 -8px; } }
+.is-visible .is-front .scene-phone { animation: phone-float 6s ease-in-out infinite; }
+.sites-panel { display: flex; align-items: center; justify-content: center; gap: 40px; margin-top: 28px; }
+.sites-info { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.sites-info p { margin: 0; color: var(--dust); font-size: 16px; line-height: 1.6; }
+.sites-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.sites-actions { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 6px; }
+.sites-actions button { color: var(--starlight); font-family: var(--font); cursor: pointer; }
+@media (max-width: 900px) {
+  .sites-stage { --scene: min(560px, 80vw); height: calc(var(--scene) * 1.02); perspective: 1000px; }
+  .scene { left: -2vw; }
+  .scene-window { border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 -1px 0 1px rgba(var(--tone), .55); }
+  .scene-bar { height: 26px; font-size: 12px; }
+  .scene-phone { right: -7%; top: 26%; bottom: auto; width: 35%; padding: 4px; border-radius: 20px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 0 24px rgba(var(--tone), .3); }
+  .is-visible .is-front .scene-phone { animation: none; }
+  .scene-phone img { border-radius: 16px; }
+  .scene-play { left: 16px; bottom: -24px; width: 46px; height: 46px; }
+  .scene-play::before { left: 18px; top: 14px; }
+}
 
 /* the recording, over the page */
 .viewer { width: min(1120px, calc(100vw - 48px), calc((100dvh - 210px) * 1.91)); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 22px; background: #0a0a0a; color: var(--starlight); box-shadow: 0 60px 160px rgba(0, 0, 0, .8); }
@@ -182,9 +196,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; margin: 0; }
 .viewer-close:hover { background: #f2f2f2; color: #000; }
 .viewer-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .viewer .slide-caption > div:first-child { flex: 1; min-width: 0; }
-.ring-tab-button { min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--dust); font: 500 15px/1 var(--font); white-space: nowrap; cursor: pointer; transition: color .2s ease, background .2s ease; }
-.ring-tab-button:hover { color: #fff; }
-.ring-tab-button.is-active { border-color: var(--line-strong); background: rgba(255, 255, 255, .08); color: #fff; }
+.sites-tab-button { min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--dust); font: 500 15px/1 var(--font); white-space: nowrap; cursor: pointer; transition: color .2s ease, background .2s ease; }
+.sites-tab-button:hover { color: #fff; }
+.sites-tab-button.is-active { border-color: var(--line-strong); background: rgba(255, 255, 255, .08); color: #fff; }
 .project-shot { position: relative; width: 100%; aspect-ratio: 1.91; overflow: hidden; background: #fff; }
 .project-shot img, .project-video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; background: #fff; }
 .video-toggle { position: absolute; right: 18px; bottom: 20px; z-index: 2; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, .35); border-radius: 50%; background: rgba(0, 0, 0, .7); color: #fff; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s ease; }
@@ -201,15 +215,19 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; margin: 0; }
 /* ---------- Process: a 3D row of cards, one step in front at a time ---------- */
 /* without JavaScript it is a plain grid; script.js adds .is-3d and places the cards */
 .process-stage { width: min(var(--max), calc(100% - 64px)); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 0 auto; padding: 0; list-style: none; }
-.process-card { --top: #ffc83d; --mid: #6e4a0c; --end: #1c1306; position: relative; min-height: 400px; display: flex; flex-direction: column; justify-content: space-between; padding: 26px; overflow: hidden; border-radius: 26px; background: linear-gradient(165deg, var(--top), var(--mid) 58%, var(--end)); }
-.process-card:nth-child(2) { --top: #ff7a1a; --mid: #64290a; --end: #1b0d05; }
-.process-card:nth-child(3) { --top: #ed4938; --mid: #5c1a13; --end: #1a0807; }
-.process-card:nth-child(4) { --top: #f6e7cf; --mid: #5f5140; --end: #17130e; }
-.process-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .08); background: radial-gradient(340px circle at var(--mx, 20%) var(--my, 0%), rgba(255, 255, 255, .2), rgba(255, 255, 255, 0)); pointer-events: none; }
+/* made like the D: polished graphite under a soft warm light, from yellow to deep orange */
+.process-card { --hot: #ffe08c; --deep: 214, 122, 24; position: relative; min-height: 400px; display: flex; flex-direction: column; justify-content: space-between; padding: 26px; overflow: hidden; border-radius: 26px;
+  background:
+    radial-gradient(120% 75% at 100% 0%, rgba(var(--deep), .34), rgba(var(--deep), .1) 50%, rgba(var(--deep), 0)),
+    linear-gradient(165deg, #242322, #121212 45%, #0a0a0a); }
+.process-card:nth-child(2) { --hot: #ffd06a; --deep: 206, 100, 18; }
+.process-card:nth-child(3) { --hot: #ffba50; --deep: 196, 80, 14; }
+.process-card:nth-child(4) { --hot: #ffa23e; --deep: 182, 62, 12; }
+.process-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(255, 255, 255, .1); background: radial-gradient(340px circle at var(--mx, 20%) var(--my, 0%), rgba(255, 255, 255, .1), rgba(255, 255, 255, 0)); pointer-events: none; }
 /* the further back a card is, the darker it gets */
 .process-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 2; background: #000; opacity: var(--shade, 0); pointer-events: none; }
 .process-number, .process-text { position: relative; z-index: 1; }
-.process-number { color: #120b03; font-family: var(--display); font-weight: 700; font-size: 60px; line-height: 1; letter-spacing: -.05em; }
+.process-number { color: var(--hot); font-family: var(--display); font-weight: 700; font-size: 60px; line-height: 1; letter-spacing: -.05em; }
 .process-text h3 { color: #fff; font-size: 25px; line-height: 1.15; letter-spacing: -.035em; }
 .process-text p { margin: 12px 0 0; color: #ebe3da; font-size: 16px; line-height: 1.55; }
 .process-controls { display: none; }
@@ -267,9 +285,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; margin: 0; }
 .contact { padding-bottom: 40px; }
 /* The footer opens on a sunset: the black sun with </> sinks behind the name */
 .sunset { --sun: clamp(210px, 30vw, 360px); position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 56px; text-align: center; overflow: hidden; }
-/* the sky shows the top ~78% of the sun (the whole </>) plus room for its corona; everything below the horizon is "set" */
+/* the sky shows the top ~84% of the sun (the whole </>) plus room for its corona; everything below the horizon is "set" */
 .sunset-sky { position: relative; width: 100%; height: calc(var(--sun) * 1.2); overflow: hidden; }
-.sunset-sun { position: absolute; left: calc(50% - var(--sun) / 2); bottom: calc(var(--sun) * -.22); width: var(--sun); aspect-ratio: 1; will-change: transform; }
+.sunset-sun { position: absolute; left: calc(50% - var(--sun) / 2); bottom: calc(var(--sun) * -.16); width: var(--sun); aspect-ratio: 1; will-change: transform; }
 .sun-svg { position: relative; z-index: 2; width: 100%; height: 100%; display: block; overflow: visible; }
 /* corona: warm light breathing around the disc */
 .sun-corona { position: absolute; inset: -42%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 160, 60, .55) 52%, rgba(255, 120, 40, .22) 64%, rgba(237, 73, 56, .08) 78%, rgba(237, 73, 56, 0) 100%); animation: sun-breathe 5s ease-in-out infinite alternate; }
@@ -392,13 +410,13 @@ html.lenis { scroll-behavior: auto; }
   .plan-card h3 { font-size: 24px; }
   .plan-meta { padding: 18px; }
   .project-intro { align-items: flex-start; flex-direction: column; gap: 22px; margin-bottom: 30px; }
-  .ring-panel { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 14px; margin-top: 16px; }
-  .ring-info { display: contents; text-align: center; }
-  .ring-tabs, .ring-actions { grid-column: 1 / -1; }
-  .ring-tabs { order: -1; }
-  .ring-actions { order: 1; }
-  .ring-tabs .ring-tab-button { padding: 0 12px; }
-  .ring-info p { font-size: 15px; }
+  .sites-panel { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 14px; margin-top: 16px; }
+  .sites-info { display: contents; text-align: center; }
+  .sites-tabs, .sites-actions { grid-column: 1 / -1; }
+  .sites-tabs { order: -1; }
+  .sites-actions { order: 1; }
+  .sites-tabs .sites-tab-button { padding: 0 12px; }
+  .sites-info p { font-size: 15px; }
   .viewer { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 18px; }
   .viewer-close, .video-toggle { right: 10px; width: 44px; height: 44px; }
   .viewer-close { top: 10px; }
@@ -406,7 +424,7 @@ html.lenis { scroll-behavior: auto; }
   .slide-caption { align-items: flex-start; flex-direction: column; gap: 18px; padding: 20px 18px 22px; }
   .slide-caption h3 { font-size: 19px; }
   .is-3d .process-stage { height: 450px; -webkit-mask-image: none; mask-image: none; }
-  .is-3d .process-card { top: 20px; height: 390px; padding: 22px; }
+  .is-3d .process-card { top: 20px; height: 400px; padding: 22px; }
   /* phones: the names are on the cards, so only the bars stay */
   .is-3d .process-controls { gap: 16px; margin-top: 8px; }
   .process-tabs { gap: 8px; }

@@ -190,31 +190,21 @@ async function buscarProjetos() {
   return await resposta.json();
 }
 
-// cada site é um card com a tela inicial dele; clicar abre a gravação
-function criarCard({ nome, inicio }) {
-  return `
-    <li><button class="ring-screen" type="button" aria-label="Assistir à gravação de ${escapar(nome)}">
-      <img src="${escapar(inicio.desktop)}" width="1440" height="754" alt="" loading="lazy" decoding="async">
-      <span>${escapar(nome)}</span>
-    </button></li>`;
-}
-
 function montarProjetos(lista, projetos) {
   const seta = (nome, rotulo, desenho) =>
-    `<button class="process-arrow" type="button" data-ring-${nome} aria-label="${rotulo}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${desenho}"/></svg></button>`;
+    `<button class="process-arrow" type="button" data-sites-${nome} aria-label="${rotulo}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${desenho}"/></svg></button>`;
   lista.innerHTML = `
-    <div class="ring-stage" data-ring-stage aria-hidden="true"></div>
-    <ul class="ring-screens" data-ring-screens>${projetos.map(criarCard).join("")}</ul>
-    <div class="container ring-panel">
+    <div class="sites-stage" data-sites-stage aria-hidden="true"></div>
+    <div class="container sites-panel">
       ${seta("prev", "Site anterior", "M14.5 5.5 8 12l6.5 6.5")}
-      <div class="ring-info">
-        <div class="ring-tabs" role="group" aria-label="Escolha o site">
-          ${projetos.map((projeto) => `<button class="ring-tab-button" type="button" data-ring-tab>${escapar(projeto.nome)}</button>`).join("")}
+      <div class="sites-info">
+        <div class="sites-tabs" role="group" aria-label="Escolha o site">
+          ${projetos.map((projeto) => `<button class="sites-tab-button" type="button" data-sites-tab>${escapar(projeto.nome)}</button>`).join("")}
         </div>
-        <p aria-live="polite" data-ring-text></p>
-        <div class="ring-actions">
-          <button class="project-live-link" type="button" data-ring-play>Assistir</button>
-          <a class="text-link" target="_blank" rel="noopener noreferrer" data-ring-link>Visitar o site</a>
+        <p aria-live="polite" data-sites-text></p>
+        <div class="sites-actions">
+          <button class="project-live-link" type="button" data-sites-play>Assistir</button>
+          <a class="text-link" target="_blank" rel="noopener noreferrer" data-sites-link>Visitar o site</a>
         </div>
       </div>
       ${seta("next", "Próximo site", "M9.5 5.5 16 12l-6.5 6.5")}
@@ -225,11 +215,11 @@ function mostrarErroProjetos(lista) {
   lista.innerHTML = '<p class="carousel-error">Não foi possível carregar os projetos agora. Tente recarregar a página.</p>';
 }
 
-/* ---------- Projects: connects the 3D ring (project-ring.js) to its buttons and to the viewer ---------- */
+/* ---------- Projects: connects the 3D carousel (project-carousel.js) to its buttons and to the viewer ---------- */
 function iniciarProjetos(lista, projetos, abrirGravacao) {
-  const get = (name) => lista.querySelector(`[data-ring-${name}]`);
+  const get = (name) => lista.querySelector(`[data-sites-${name}]`);
   const stage = get("stage");
-  const tabs = [...lista.querySelectorAll("[data-ring-tab]")];
+  const tabs = [...lista.querySelectorAll("[data-sites-tab]")];
   let atual = 0;
 
   const mostrar = (indice) => {
@@ -246,21 +236,15 @@ function iniciarProjetos(lista, projetos, abrirGravacao) {
   };
   const abrir = (indice, origem) => abrirGravacao(projetos[indice], origem);
 
-  const ring = window.createProjectRing?.(stage, projetos, { onChange: mostrar, onOpen: abrir });
-  const screens = [...lista.querySelectorAll(".ring-screen")];
-  screens.forEach((screen, i) => screen.addEventListener("click", () => { mostrar(i); abrir(i, screen); }));
-  if (!ring) { mostrar(0); return; }        // without WebGL2 the plain row of screens stays
-
-  lista.classList.add("is-3d");
-  stage.addEventListener("ringlost", () => lista.classList.remove("is-3d"));
-  get("prev").addEventListener("click", ring.previous);
-  get("next").addEventListener("click", ring.next);
-  get("play").addEventListener("click", () => abrir(atual, ring.front));
-  tabs.forEach((tab, i) => tab.addEventListener("click", () => { if (i !== atual) ring.show(i); }));
+  const carrossel = window.createProjectCarousel(stage, projetos, { onChange: mostrar, onOpen: abrir });
+  get("prev").addEventListener("click", carrossel.previous);
+  get("next").addEventListener("click", carrossel.next);
+  get("play").addEventListener("click", () => abrir(atual, carrossel.front));
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => { if (i !== atual) carrossel.show(i); }));
   lista.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
-    if (event.key === "ArrowRight") ring.next(); else ring.previous();
+    if (event.key === "ArrowRight") carrossel.next(); else carrossel.previous();
   });
 }
 
@@ -815,10 +799,10 @@ function initMotion() {
     scrollTrigger: { trigger: ".plans-note", start: "top 98%", end: "top 85%", scrub: 0.6 }
   });
 
-  /* Portfolio: the ring comes out of the dark */
-  if (!lite) gsap.fromTo(".ring-stage", { opacity: 0, scale: 0.92 }, {
-    opacity: 1, scale: 1, ease: "power1.out",
-    scrollTrigger: { trigger: ".ring-stage", start: "top 95%", end: "top 50%", scrub: 0.6 }
+  /* Portfolio: the carousel rises out of the dark */
+  gsap.fromTo(".sites-stage", { opacity: 0, y: lite ? 40 : 90 }, {
+    opacity: 1, y: 0, ease: "power1.out",
+    scrollTrigger: { trigger: ".sites-stage", start: "top 95%", end: "top 55%", scrub: 0.6 }
   });
 
   /* About: the portrait unveils from the bottom while its orbit swings into place */
