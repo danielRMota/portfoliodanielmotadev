@@ -61,8 +61,8 @@ h1, h2, h3, h4 { font-weight: 500; }
 .velocity-row-quiet .velocity-track { color: #3b3b3b; -webkit-text-stroke: 0; }
 
 /* ---------- A surface: near-black panel with light catching its top edge ---------- */
-.benefit, .plan-card, .folder-card, .service-list, .faq-list { position: relative; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: none; }
-.benefit::after, .plan-card::after, .folder-card::before, .service-list::before, .faq-list::before { content: ""; position: absolute; z-index: 1; left: 12%; right: 12%; top: -1px; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); pointer-events: none; }
+.benefit, .plan-card, .service-list, .faq-list { position: relative; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: none; }
+.benefit::after, .plan-card::after, .service-list::before, .faq-list::before { content: ""; position: absolute; z-index: 1; left: 12%; right: 12%; top: -1px; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); pointer-events: none; }
 
 /* Benefits: four panels, each with a small lit object */
 .constellation { gap: 16px; }
@@ -85,7 +85,7 @@ h1, h2, h3, h4 { font-weight: 500; }
 .plan-card:hover { border-color: rgba(255, 255, 255, .2); }
 .plan-card::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .075), rgba(255, 255, 255, 0) 70%); }
 .plan-tag, .slide-category { color: var(--dust); font-family: var(--font); font-weight: 500; font-size: 15px; }
-.plan-card h4 { margin-top: 22px; color: #fff; }
+.plan-card h3 { margin-top: 22px; color: #fff; }
 .plan-list li { color: #d4d4d4; }
 .plan-list li::before { border-color: #8f8f8f; }
 .plan-meta { border: 1px solid var(--line); background: rgba(0, 0, 0, .45); }

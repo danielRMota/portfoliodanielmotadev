@@ -18,6 +18,8 @@
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="project-ring.js" defer></script>
+  <script src="service-cube.js" defer></script>
   <script src="script.js" defer></script>
   <script src="hero-mark.js" defer></script>
 </head>
@@ -36,6 +38,7 @@
         <a href="#portfolio">Projeto</a>
         <a href="#processo">Processo</a>
         <a href="#sobre">Sobre</a>
+        <a href="#formatos">Como contratar</a>
         <a class="nav-cta" href="#contato">Fale do seu projeto</a>
       </nav>
     </div>
@@ -102,8 +105,9 @@
 
     <section class="services section" id="servicos">
       <div class="container">
-        <div class="section-heading section-heading-row">
+        <div class="section-heading section-heading-row services-heading">
           <h2>Um formato certo para cada objetivo.</h2>
+          <button class="service-cube" type="button" data-service-cube aria-label="Repetir a animação dos serviços"><canvas aria-hidden="true"></canvas></button>
           <p>O projeto começa pela necessidade do seu negócio. A partir dela, definimos a estrutura, o conteúdo e o caminho mais adequado.</p>
         </div>
         <div class="service-list">
@@ -112,50 +116,6 @@
           <article class="service-row"><h3>Redesign de site</h3><p>Uma nova organização visual e de conteúdo para deixar uma página existente mais atual, clara e simples de navegar.</p><span class="service-tag">Nova experiência</span></article>
         </div>
         <p class="service-footnote">Cada projeto é pensado para o contexto, o público e a identidade do negócio.</p>
-
-        <div class="plans" id="formatos">
-          <div class="plans-head">
-            <h3>Duas formas de ter o seu site.</h3>
-            <p>Você pode comprar o site ou usar por assinatura. Nos dois formatos o site é publicado por mim, o domínio fica no seu nome e tudo funciona bem no celular. O que muda é a forma de pagamento e de quem é o código.</p>
-          </div>
-          <div class="plan-grid">
-            <article class="plan-card plan-own">
-              <div class="plan-top"><span class="plan-tag">Site próprio</span><span class="plan-badge">O site é seu</span></div>
-              <h4>Compre uma vez, tenha para sempre.</h4>
-              <p class="plan-desc">Você paga pelo desenvolvimento e recebe o site completo. Código, textos e imagens passam a ser seus.</p>
-              <ul class="plan-list">
-                <li>Pagamento único pelo projeto</li>
-                <li>Código, textos e imagens entregues a você</li>
-                <li>Domínio registrado no seu nome</li>
-                <li>Hospedagem e manutenção opcionais, por mensalidade</li>
-                <li>Liberdade para levar o site para outro profissional</li>
-              </ul>
-              <dl class="plan-meta">
-                <div><dt>Ideal para</dt><dd>Quem quer o site como patrimônio da empresa e total independência.</dd></div>
-                <div><dt>Se encerrar a manutenção</dt><dd>Você recebe os arquivos e o site continua sendo seu.</dd></div>
-              </dl>
-              <a class="button button-ghost plan-cta" href="https://wa.me/558389038017?text=Ol%C3%A1%2C%20Daniel%21%20Vi%20seu%20portf%C3%B3lio%20e%20tenho%20interesse%20em%20um%20site%20pr%C3%B3prio%20%28comprado%29%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener noreferrer">Quero um site próprio</a>
-            </article>
-            <article class="plan-card plan-sub">
-              <div class="plan-top"><span class="plan-tag">Site por assinatura</span><span class="plan-badge">Sem investimento alto no início</span></div>
-              <h4>Comece agora, pague por mês.</h4>
-              <p class="plan-desc">Em vez de pagar o desenvolvimento de uma vez, você paga uma mensalidade que já inclui o site, a hospedagem e a manutenção.</p>
-              <ul class="plan-list">
-                <li>Mensalidade fixa, sem pagar o projeto à vista</li>
-                <li>Hospedagem e manutenção incluídas</li>
-                <li>Pequenas atualizações de texto e imagem</li>
-                <li>Domínio registrado no seu nome</li>
-                <li>Suporte contínuo enquanto a assinatura estiver ativa</li>
-              </ul>
-              <dl class="plan-meta">
-                <div><dt>Ideal para</dt><dd>Quem quer começar logo, sem um gasto alto de uma só vez.</dd></div>
-                <div><dt>Se cancelar a assinatura</dt><dd>O site sai do ar. Dependendo do tempo de assinatura, você pode ter o direito de comprar o site por um valor combinado e continuar com ele. As condições ficam definidas no contrato.</dd></div>
-              </dl>
-              <a class="button button-ghost plan-cta" href="https://wa.me/558389038017?text=Ol%C3%A1%2C%20Daniel%21%20Vi%20seu%20portf%C3%B3lio%20e%20tenho%20interesse%20em%20um%20site%20por%20assinatura%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener noreferrer">Quero um site por assinatura</a>
-            </article>
-          </div>
-          <p class="plans-note">Ficou em dúvida? Na primeira conversa eu explico qual formato faz mais sentido para o momento do seu negócio.</p>
-        </div>
       </div>
     </section>
 
@@ -164,12 +124,12 @@
         <div class="project-intro">
           <div>
             <h2>Exemplos de sites feitos</h2>
-            <p>Gravações navegando por sites que eu criei e que já estão no ar. Abra uma pasta e escolha uma tela para assistir.</p>
+            <p>Gravações navegando por sites que eu criei e que já estão no ar. Arraste para passar de um site para o outro e clique para assistir.</p>
           </div>
         </div>
-        <!-- as pastas são montadas pelo script.js a partir de projetos.json -->
-        <div class="folders" data-projetos></div>
       </div>
+      <!-- o carrossel é montado pelo script.js a partir de projetos.json; o 3D está em project-ring.js -->
+      <div class="ring" role="group" aria-roledescription="carrossel" aria-label="Sites feitos por Daniel Mota" data-projetos></div>
       <dialog class="viewer" tabindex="-1" data-viewer aria-labelledby="viewer-title">
         <div class="project-shot">
           <video class="project-video" muted playsinline preload="none"></video>
@@ -179,7 +139,6 @@
         </div>
         <div class="slide-caption">
           <div><h3 id="viewer-title"></h3><p data-viewer-text></p></div>
-          <div class="viewer-chapters" role="group" aria-label="Ir para uma parte da gravação" data-viewer-chapters></div>
           <a class="project-live-link" target="_blank" rel="noopener noreferrer" data-viewer-link>Visitar o site</a>
         </div>
       </dialog>
@@ -219,6 +178,52 @@
           <div class="about-frame"><img src="assets/image.png" width="1200" height="1500" loading="lazy" decoding="async" alt="Daniel Mota, de óculos e camiseta verde, sentado à mesa de trabalho"></div>
         </figure>
         <div class="about-copy"><h2>Oi, eu sou o Daniel.</h2><p>Ajudo empresas e profissionais a apresentarem seu trabalho na internet com sites organizados, modernos e fáceis de navegar.</p><p>Acredito que um bom site une uma mensagem clara, um visual cuidadoso e uma experiência que respeita o tempo de quem visita.</p><a href="#contato" class="button button-ghost">Vamos tirar sua ideia do papel</a></div>
+      </div>
+    </section>
+
+    <section class="plans section" id="formatos">
+      <div class="container">
+        <div class="section-heading section-heading-row">
+          <h2>Duas formas de ter o seu site.</h2>
+          <p>Você pode comprar o site ou usar por assinatura. Nos dois formatos o site é publicado por mim, o domínio fica no seu nome e tudo funciona bem no celular. O que muda é a forma de pagamento e de quem é o código.</p>
+        </div>
+        <div class="plan-grid">
+          <article class="plan-card plan-own">
+            <div class="plan-top"><span class="plan-tag">Site próprio</span><span class="plan-badge">O site é seu</span></div>
+            <h3>Compre uma vez, tenha para sempre.</h3>
+            <p class="plan-desc">Você paga pelo desenvolvimento e recebe o site completo. Código, textos e imagens passam a ser seus.</p>
+            <ul class="plan-list">
+              <li>Pagamento único pelo projeto</li>
+              <li>Código, textos e imagens entregues a você</li>
+              <li>Domínio registrado no seu nome</li>
+              <li>Hospedagem e manutenção opcionais, por mensalidade</li>
+              <li>Liberdade para levar o site para outro profissional</li>
+            </ul>
+            <dl class="plan-meta">
+              <div><dt>Ideal para</dt><dd>Quem quer o site como patrimônio da empresa e total independência.</dd></div>
+              <div><dt>Se encerrar a manutenção</dt><dd>Você recebe os arquivos e o site continua sendo seu.</dd></div>
+            </dl>
+            <a class="button button-ghost plan-cta" href="https://wa.me/558389038017?text=Ol%C3%A1%2C%20Daniel%21%20Vi%20seu%20portf%C3%B3lio%20e%20tenho%20interesse%20em%20um%20site%20pr%C3%B3prio%20%28comprado%29%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener noreferrer">Quero um site próprio</a>
+          </article>
+          <article class="plan-card plan-sub">
+            <div class="plan-top"><span class="plan-tag">Site por assinatura</span><span class="plan-badge">Sem investimento alto no início</span></div>
+            <h3>Comece agora, pague por mês.</h3>
+            <p class="plan-desc">Em vez de pagar o desenvolvimento de uma vez, você paga uma mensalidade que já inclui o site, a hospedagem e a manutenção.</p>
+            <ul class="plan-list">
+              <li>Mensalidade fixa, sem pagar o projeto à vista</li>
+              <li>Hospedagem e manutenção incluídas</li>
+              <li>Pequenas atualizações de texto e imagem</li>
+              <li>Domínio registrado no seu nome</li>
+              <li>Suporte contínuo enquanto a assinatura estiver ativa</li>
+            </ul>
+            <dl class="plan-meta">
+              <div><dt>Ideal para</dt><dd>Quem quer começar logo, sem um gasto alto de uma só vez.</dd></div>
+              <div><dt>Se cancelar a assinatura</dt><dd>O site sai do ar. Dependendo do tempo de assinatura, você pode ter o direito de comprar o site por um valor combinado e continuar com ele. As condições ficam definidas no contrato.</dd></div>
+            </dl>
+            <a class="button button-ghost plan-cta" href="https://wa.me/558389038017?text=Ol%C3%A1%2C%20Daniel%21%20Vi%20seu%20portf%C3%B3lio%20e%20tenho%20interesse%20em%20um%20site%20por%20assinatura%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener noreferrer">Quero um site por assinatura</a>
+          </article>
+        </div>
+        <p class="plans-note">Ficou em dúvida? Na primeira conversa eu explico qual formato faz mais sentido para o momento do seu negócio.</p>
       </div>
     </section>
 
@@ -299,6 +304,7 @@
         <a href="#portfolio">Projeto</a>
         <a href="#processo">Processo</a>
         <a href="#sobre">Sobre</a>
+        <a href="#formatos">Como contratar</a>
       </nav>
       <div class="footer-column">
         <h2>Vamos conversar</h2>

@@ -190,107 +190,95 @@ async function buscarProjetos() {
   return await resposta.json();
 }
 
-// cada tela é um card que sai da pasta e abre a gravação no segundo indicado em projetos.json
-function criarTela(tela, indice, nome) {
+// cada site é um card com a tela inicial dele; clicar abre a gravação
+function criarCard({ nome, inicio }) {
   return `
-    <button class="folder-photo" type="button" data-segundo="${Number(tela.segundo)}" aria-label="Assistir à gravação de ${escapar(nome)}: ${escapar(tela.nome)}">
-      <img src="${escapar(tela.imagem)}" width="480" height="600" alt="" loading="lazy" decoding="async">
-      <span>${escapar(tela.nome)}</span>
-    </button>`;
-}
-
-function criarPasta(projeto) {
-  const { nome, titulo, url, telas } = projeto;
-  // camadas empilhadas dão espessura de verdade às duas partes da pasta
-  const camadas = Array.from({ length: 6 }, (_, i) => `<i style="--z:${i}"></i>`).join("");
-  return `
-    <article class="folder-card">
-      <div class="folder-scene">
-        <div class="folder">
-          <div class="folder-back" aria-hidden="true">${camadas}</div>
-          ${telas.map((tela, i) => criarTela(tela, i, nome)).join("")}
-          <div class="folder-front" aria-hidden="true">${camadas}
-            <div class="folder-face"><svg viewBox="0 0 256 256"><path d="M20 8H116A120 120 0 0 1 202.95 45.3A186 186 0 0 1 20 157.61Z"/><path d="M20 195.68A224 224 0 0 0 226.96 82.3A120 120 0 0 1 116 248H20Z"/></svg></div>
-          </div>
-        </div>
-      </div>
-      <h3>${escapar(nome)}</h3>
-      <p>${escapar(titulo)}</p>
-      <div class="folder-actions">
-        <button class="project-live-link" type="button" data-assistir aria-label="Assistir à gravação de ${escapar(nome)}">Assistir</button>
-        <a class="text-link" href="${escapar(url)}" target="_blank" rel="noopener noreferrer">Visitar o site</a>
-      </div>
-    </article>`;
+    <li><button class="ring-screen" type="button" aria-label="Assistir à gravação de ${escapar(nome)}">
+      <img src="${escapar(inicio.desktop)}" width="1440" height="754" alt="" loading="lazy" decoding="async">
+      <span>${escapar(nome)}</span>
+    </button></li>`;
 }
 
 function montarProjetos(lista, projetos) {
-  lista.innerHTML = projetos.map(criarPasta).join("");
+  const seta = (nome, rotulo, desenho) =>
+    `<button class="process-arrow" type="button" data-ring-${nome} aria-label="${rotulo}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${desenho}"/></svg></button>`;
+  lista.innerHTML = `
+    <div class="ring-stage" data-ring-stage aria-hidden="true"></div>
+    <ul class="ring-screens" data-ring-screens>${projetos.map(criarCard).join("")}</ul>
+    <div class="container ring-panel">
+      ${seta("prev", "Site anterior", "M14.5 5.5 8 12l6.5 6.5")}
+      <div class="ring-info">
+        <div class="ring-tabs" role="group" aria-label="Escolha o site">
+          ${projetos.map((projeto) => `<button class="ring-tab-button" type="button" data-ring-tab>${escapar(projeto.nome)}</button>`).join("")}
+        </div>
+        <p aria-live="polite" data-ring-text></p>
+        <div class="ring-actions">
+          <button class="project-live-link" type="button" data-ring-play>Assistir</button>
+          <a class="text-link" target="_blank" rel="noopener noreferrer" data-ring-link>Visitar o site</a>
+        </div>
+      </div>
+      ${seta("next", "Próximo site", "M9.5 5.5 16 12l-6.5 6.5")}
+    </div>`;
 }
 
 function mostrarErroProjetos(lista) {
   lista.innerHTML = '<p class="carousel-error">Não foi possível carregar os projetos agora. Tente recarregar a página.</p>';
 }
 
-/* ---------- Project folders: they lean towards the mouse; on touch screens they open by themselves ---------- */
-function iniciarPastas(lista, projetos, abrirGravacao) {
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const touch = window.matchMedia("(hover: none), (pointer: coarse), (max-width: 900px)").matches;
-  const cards = [...lista.querySelectorAll(".folder-card")];
+/* ---------- Projects: connects the 3D ring (project-ring.js) to its buttons and to the viewer ---------- */
+function iniciarProjetos(lista, projetos, abrirGravacao) {
+  const get = (name) => lista.querySelector(`[data-ring-${name}]`);
+  const stage = get("stage");
+  const tabs = [...lista.querySelectorAll("[data-ring-tab]")];
+  let atual = 0;
 
-  cards.forEach((card, i) => {
-    const projeto = projetos[i];
-    const play = card.querySelector("[data-assistir]");
-    const front = card.querySelector(".folder-front");
-    card.querySelectorAll(".folder-photo").forEach((photo) => {
-      photo.addEventListener("click", () => abrirGravacao(projeto, Number(photo.dataset.segundo), photo));
+  const mostrar = (indice) => {
+    atual = indice;
+    const projeto = projetos[indice];
+    tabs.forEach((tab, i) => {
+      const active = i === indice;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-pressed", String(active));
     });
-    play.addEventListener("click", () => abrirGravacao(projeto, 0, front));
-    front.addEventListener("click", () => abrirGravacao(projeto, 0, front));
+    get("text").textContent = projeto.titulo;
+    get("link").href = projeto.url;
+    get("play").setAttribute("aria-label", `Assistir à gravação de ${projeto.nome}`);
+  };
+  const abrir = (indice, origem) => abrirGravacao(projetos[indice], origem);
 
-    if (touch || still) return;
-    card.addEventListener("pointermove", (event) => {
-      const box = card.getBoundingClientRect();
-      card.style.setProperty("--tx", ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
-      card.style.setProperty("--ty", ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
-    });
-    card.addEventListener("pointerleave", () => {
-      card.style.setProperty("--tx", 0);
-      card.style.setProperty("--ty", 0);
-    });
+  const ring = window.createProjectRing?.(stage, projetos, { onChange: mostrar, onOpen: abrir });
+  const screens = [...lista.querySelectorAll(".ring-screen")];
+  screens.forEach((screen, i) => screen.addEventListener("click", () => { mostrar(i); abrir(i, screen); }));
+  if (!ring) { mostrar(0); return; }        // without WebGL2 the plain row of screens stays
+
+  lista.classList.add("is-3d");
+  stage.addEventListener("ringlost", () => lista.classList.remove("is-3d"));
+  get("prev").addEventListener("click", ring.previous);
+  get("next").addEventListener("click", ring.next);
+  get("play").addEventListener("click", () => abrir(atual, ring.front));
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => { if (i !== atual) ring.show(i); }));
+  lista.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    if (event.key === "ArrowRight") ring.next(); else ring.previous();
   });
-
-  if (touch) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => entry.target.parentElement.classList.toggle("is-open", entry.isIntersecting));
-    }, { rootMargin: "-38% 0px -38% 0px" });
-    cards.forEach((card) => observer.observe(card.querySelector(".folder-scene")));
-  }
 }
 
-/* ---------- Viewer: the chosen screen grows into the full recording ---------- */
+/* ---------- Viewer: the chosen site grows into the full recording ---------- */
 function criarVisualizador() {
   const viewer = document.querySelector("[data-viewer]");
   const video = viewer.querySelector("video");
   const toggle = viewer.querySelector("[data-video-toggle]");
   const bar = viewer.querySelector("[data-video-progress]");
-  const chapters = viewer.querySelector("[data-viewer-chapters]");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
-  let telas = [];
   let origin = null;
 
   const paint = () => {
     bar.style.transform = `scaleX(${video.duration ? video.currentTime / video.duration : 0})`;
-    // the current part is the last one that has already started
-    const started = telas.filter((tela) => tela.segundo <= video.currentTime + 0.3).sort((a, b) => b.segundo - a.segundo)[0];
-    [...chapters.children].forEach((button, i) => button.classList.toggle("is-active", telas[i] === started));
     if (!video.paused) requestAnimationFrame(paint);
   };
   const play = () => video.play().catch(() => {});
-  const seek = (second) => {
-    if (video.readyState >= 1) video.currentTime = second;
-    else video.addEventListener("loadedmetadata", () => { video.currentTime = second; }, { once: true });
-  };
 
   video.loop = true;
   video.addEventListener("play", () => {
@@ -315,15 +303,12 @@ function criarVisualizador() {
     return `translate(${x}px, ${y}px) scale(${start.width / end.width}, ${start.height / end.height})`;
   };
 
-  function abrir(projeto, segundo, element) {
+  function abrir(projeto, element) {
     const { nome, descricao, url, video: gravacao } = projeto;
-    telas = projeto.telas;
     origin = element;
     viewer.querySelector("#viewer-title").textContent = nome;
     viewer.querySelector("[data-viewer-text]").textContent = descricao;
     viewer.querySelector("[data-viewer-link]").href = url;
-    chapters.innerHTML = telas.map((tela) => `<button class="viewer-chapter" type="button">${escapar(tela.nome)}</button>`).join("");
-    [...chapters.children].forEach((button, i) => button.addEventListener("click", () => { seek(telas[i].segundo); play(); }));
 
     const source = small ? gravacao.mobile : gravacao.desktop;
     video.setAttribute("aria-label", gravacao.legenda);
@@ -331,7 +316,7 @@ function criarVisualizador() {
       video.poster = gravacao.poster;
       video.src = source;
     }
-    seek(segundo);
+    video.currentTime = 0;
 
     viewer.showModal();
     viewer.focus({ preventScroll: true });
@@ -556,14 +541,14 @@ const motionLibsReady = typeof window.gsap !== "undefined" && typeof window.Scro
   goTo(0);
 })();
 
-// a ordem importa: buscar os projetos → montar as pastas → ligar as pastas → animar a página
+// a ordem importa: buscar os projetos → montar o carrossel → ligar os botões → animar a página
 async function iniciarPagina() {
   const lista = document.querySelector("[data-projetos]");
   if (lista) {
     try {
       const projetos = await buscarProjetos();
       montarProjetos(lista, projetos);
-      iniciarPastas(lista, projetos, criarVisualizador());
+      iniciarProjetos(lista, projetos, criarVisualizador());
     } catch (erro) {
       console.error("Não foi possível carregar os projetos:", erro);
       mostrarErroProjetos(lista);
@@ -763,7 +748,7 @@ function initMotion() {
   }
 
   /* Headings: word-by-word reveal tied to scroll (Text Reveal) + paragraph wipe */
-  document.querySelectorAll(".section-heading, .project-intro, .about-copy, .contact-content, .plans-head").forEach((block) => {
+  document.querySelectorAll(".section-heading, .project-intro, .about-copy, .contact-content").forEach((block) => {
     const title = block.querySelector("h2, h3");
     if (!title) return;
     const words = splitWords(title, "tr-word");
@@ -804,7 +789,7 @@ function initMotion() {
   gsap.utils.toArray(".service-row").forEach((row) => {
     gsap.timeline({ scrollTrigger: { trigger: row, start: "top 94%", end: "top 62%", scrub: 0.6 } })
       .fromTo(row, { "--line-progress": 0 }, { "--line-progress": 1, ease: "none" }, 0)
-      .fromTo(row.querySelectorAll(":scope > h3, :scope > p, .service-tag"),
+      .fromTo(row.querySelectorAll(row.closest(".has-cube") ? ":scope > p, .service-tag" : ":scope > h3, :scope > p, .service-tag"),
         { y: 46, opacity: 0 }, { y: 0, opacity: 1, ease: "power2.out", stagger: 0.08 }, 0);
   });
   gsap.fromTo(".service-footnote", { opacity: 0, x: -20 }, {
@@ -830,12 +815,10 @@ function initMotion() {
     scrollTrigger: { trigger: ".plans-note", start: "top 98%", end: "top 85%", scrub: 0.6 }
   });
 
-  /* Portfolio: the folders rise from the floor, one after the other */
-  gsap.utils.toArray(".folder-card").forEach((card, index) => {
-    gsap.fromTo(card, { y: 90 + index * 40, opacity: 0 }, {
-      y: 0, opacity: 1, ease: "power2.out",
-      scrollTrigger: { trigger: card, start: "top 98%", end: "top 58%", scrub: 0.7 }
-    });
+  /* Portfolio: the ring comes out of the dark */
+  gsap.fromTo(".ring-stage", { opacity: 0, scale: 0.92 }, {
+    opacity: 1, scale: 1, ease: "power1.out",
+    scrollTrigger: { trigger: ".ring-stage", start: "top 95%", end: "top 50%", scrub: 0.6 }
   });
 
   /* About: the portrait unveils from the bottom while its orbit swings into place */
